@@ -381,3 +381,7 @@ The GitHub account was renamed to `AIBestPractices`, so the site moved to `https
 | All three | JavaScript off | the "needs JavaScript" note shows; the rest of the page reads normally |
 
 Checks on each screen: the chatbot starts; a practice conversation reaches "Correct!"; no sideways scrolling; input text 16px or more; buttons and links at least 44px tall; messages and input fit on one screen; no security-rule violations; no JavaScript errors. Before the short-screen layout, the fit check failed on iPhone SE, 320×568 and both sideways phones.
+
+## 10. Repository renamed to Verve-AI (2026-11-30)
+
+The repository was renamed from `Think-First-Chatbot` to `Verve-AI`, so the site moved to `https://aibestpractices.github.io/Verve-AI/` (repository: `https://github.com/AIBestPractices/Verve-AI`). The Worker needs no change: browsers send only the scheme and host as the origin, and `https://aibestpractices.github.io` is still allowed. The 404 page used to look for `/think-first-chatbot/` in the address to find the home page; it now uses the first folder of any `github.io` address, so a later rename won't break it.

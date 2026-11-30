@@ -50,11 +50,12 @@
     <a id="home" href="./">Back to Think First</a>
   </main>
   <script>
-    // Point the button at the site root (the repo folder on github.io), whatever path this was served at.
+    // Point the button at the site root. On github.io the first folder in the path is the repo
+    // (for example /Verve-AI/), so this keeps working if the repo is renamed again.
     (function () {
-      var marker = '/think-first-chatbot/';
-      var i = location.pathname.toLowerCase().indexOf(marker);
-      if (i !== -1) document.getElementById('home').href = location.pathname.slice(0, i + marker.length);
+      if (!/\.github\.io$/i.test(location.hostname)) return;
+      var first = location.pathname.split('/')[1];
+      if (first) document.getElementById('home').href = '/' + first + '/';
     })();
   </script>
 </body>
