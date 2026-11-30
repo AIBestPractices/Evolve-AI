@@ -392,3 +392,23 @@ The repository was renamed from `Think-First-Chatbot` to `Verve-AI`, so the site
 | Old `https://aibestpractices.github.io/Think-First-Chatbot/` | 404 (GitHub Pages doesn't forward after a rename) |
 | Live AI check on the new address: iPhone 13 (WebKit), Pixel 7 (Chromium), desktop Firefox | all pass: refused, hint without the answer, "Correct!", no errors |
 | All 92 unit tests run one at a time, 30 seconds apart (03:58 to 04:45) | 92 of 92 passed, exit code 0 |
+
+## 11. Verve AI logo (2026-11-30, branch `feat/verve-ai-logo`)
+
+The Think First logo and name were replaced with the Verve AI logo: the static logo in the navbar and on the 404 page, the animated logo (variant A, "Slide and turn") in the home-page hero, new favicon and app icons, a share image and a web app manifest. The chatbot's own name (the Think-First Robot) and the think-first rule are unchanged.
+
+**Unit tests:** 112 of 112 pass (`node --test tests/`), including 20 new tests in `tests/logo.test.js` for the logo markup, the logo styles, the icon files and sizes, the share tags, the manifest and the brand name.
+
+**Browser check** with Playwright (Chromium 159, Firefox 159, WebKit 27.2) against a local copy served at `/Verve-AI/` like GitHub Pages: 81 of 81 checks pass.
+
+| Engine | Widths | Result |
+|---|---|---|
+| Chromium | 390, 768, 1280 | all checks pass |
+| Firefox | 390, 1280 | all checks pass |
+| WebKit | 390, 1280 | all checks pass |
+
+Checks on each screen: the hero animation runs once and never loops; stepping the animation to 0.6 s, 1.6 s and 3.2 s shows the V's sliding in (not yet turned), turning (68°) and the finished `<>` (90°) with the wordmark fully in; with reduced motion the finished logo shows at once with no animation; no sideways scrolling; the navbar logo is not cut off (24px, 20px on phones) and lines up with the nav links; the hero logo is at most 480px wide and keeps 24px from the screen edges on phones; the Sora font loads; keyboard focus on the logo shows a 3px ring; the 404 page shows the logo, "Page not found · Verve AI" and "Back to Verve AI"; no console errors from the site.
+
+**Fixed during the check:** on phones the hero logo sat 16px from the screen edges (the page gutter) instead of the required 24px; it now has 8px extra on each side.
+
+**Notes on the check:** the only console lines are the missing page's own 404 status (that is how GitHub Pages serves `404.html`) and, in WebKit only, a "Refused to apply a stylesheet" warning while a screenshot is taken. A separate test showed that warning comes from the screenshot tool: it appears the same number of times on the page from before this change and never while the page loads. Safari moves to links with Option+Tab, so the WebKit focus check focuses the logo directly after a key press.

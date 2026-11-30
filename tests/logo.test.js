@@ -94,6 +94,59 @@ describe('logo styles', () => {
   });
 });
 
+describe('icons, share image and manifest', () => {
+  const file = (f) => readFileSync(new URL(`../${f}`, import.meta.url));
+  /** Width and height from a PNG's IHDR chunk. */
+  const pngSize = (f) => { const b = file(f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+
+  test('every icon and share-image file the page links to exists, at a relative path', () => {
+    const refs = [...index.matchAll(/<link rel="(?:icon|apple-touch-icon|manifest)" href="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(refs, ['assets/favicon.svg', 'assets/favicon.ico', 'assets/apple-touch-icon.png', 'site.webmanifest']);
+    for (const r of refs) assert.ok(file(r).length > 0, r);
+  });
+
+  test('PNG exports have the sizes in the brand spec', () => {
+    assert.deepEqual(pngSize('assets/apple-touch-icon.png'), [180, 180]);
+    assert.deepEqual(pngSize('assets/icon-192.png'), [192, 192]);
+    assert.deepEqual(pngSize('assets/icon-512.png'), [512, 512]);
+    assert.deepEqual(pngSize('assets/icon-maskable-512.png'), [512, 512]);
+    assert.deepEqual(pngSize('assets/og-image.png'), [1200, 630]);
+    assert.ok(file('assets/og-image.png').length < 300 * 1024, 'og-image.png is under 300 KB');
+    for (const f of ['assets/verve-ai-logo.png', 'assets/verve-ai-logo-dark.png']) assert.ok(pngSize(f)[0] >= 900, f);
+  });
+
+  test('favicon.ico holds 16, 32 and 48 pixel images', () => {
+    const ico = file('assets/favicon.ico');
+    assert.equal(ico.readUInt16LE(2), 1);
+    assert.deepEqual([0, 1, 2].map((i) => ico[6 + 16 * i]), [16, 32, 48]);
+  });
+
+  test('share tags point at the live share image', () => {
+    const og = 'https://aibestpractices.github.io/Verve-AI/assets/og-image.png';
+    assert.match(index, new RegExp(`<meta property="og:image" content="${og}">`));
+    assert.match(index, new RegExp(`<meta name="twitter:image" content="${og}">`));
+    assert.match(index, /<meta property="og:site_name" content="Verve AI">/);
+    assert.match(index, /<meta name="twitter:card" content="summary_large_image">/);
+  });
+
+  test('the manifest names Verve AI and its icons exist', () => {
+    const m = JSON.parse(read('site.webmanifest'));
+    assert.equal(m.name, 'Verve AI');
+    assert.equal(m.short_name, 'Verve AI');
+    assert.equal(m.theme_color, '#1D2F4A');
+    assert.equal(m.background_color, '#F3F9FF');
+    assert.equal(m.icons.filter((i) => i.purpose === 'maskable').length, 1);
+    for (const i of m.icons) assert.ok(file(i.src).length > 0, i.src);
+  });
+
+  test('favicon.svg is the Verve AI tile, not the old robot', () => {
+    const fav = read('assets/favicon.svg');
+    assert.match(fav, /fill="#1D2F4A"/);
+    assert.match(fav, /stroke="#C5E3FF"/);
+    assert.match(fav, /stroke="#BDEEEA"/);
+  });
+});
+
 describe('brand name', () => {
   test('page titles and description use Verve AI', () => {
     assert.match(index, /<title>Verve AI: an AI tutor that builds thinking<\/title>/);

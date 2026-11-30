@@ -1,6 +1,11 @@
-# Verve AI
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/verve-ai-logo-dark.png">
+    <img src="assets/verve-ai-logo.png" alt="Verve AI" width="320">
+  </picture>
+</h1>
 
-**Status: complete (v1.0, 2026-11-26).** AI mode is live; 92 unit tests pass; checked on Chrome/Edge, Firefox and Safari (WebKit), on phones and tablets, and with JavaScript off. Test records: [TESTING.md](TESTING.md).
+**Status: complete (v1.0, 2026-11-26).** AI mode is live; 112 unit tests pass; checked on Chrome/Edge, Firefox and Safari (WebKit), on phones and tablets, and with JavaScript off. Test records: [TESTING.md](TESTING.md).
 
 - **Website:** https://aibestpractices.github.io/Verve-AI/
 - **Repository:** https://github.com/AIBestPractices/Verve-AI (renamed from `Think-First-Chatbot` on 2026-11-30; old GitHub links to the repository redirect here, but the old website address does not)
@@ -23,6 +28,10 @@ Example:
 > **Robot:** Yes, you're thinking in the right direction. That's true for positive numbers, and here's an example. Your friend Sally has a car. You also have a car. How many cars do you and Sally have in total?
 > **Student:** 2?
 > **Robot:** Correct!
+
+## Logo
+
+The Verve AI logo is two V letters that turn into code brackets: the left V rotates into `<`, the right V into `>`. The navbar and the 404 page show the finished logo; on the home page the hero logo plays a short animation once on load (shown finished at once for people who turn off motion). Colours are the "Sky and aqua" palette, set in `verve-logo.css`; the wordmark uses the Sora font. The site is dark, so it uses the light-on-dark logo colours.
 
 ## Architecture
 
@@ -47,13 +56,15 @@ Anthropic Messages API (the fast model)
 | Path | What it is |
 |---|---|
 | `index.html`, `style.css` | The page and its styles |
+| `verve-logo.css` | The Verve AI logo: brand colours, the static navbar logo and the animated hero logo |
 | `script.js` | Chat UI: talks to the Worker, falls back to the scripted tutor |
 | `tutor.js` | Scripted fallback tutor (pure functions, unit tested) |
 | `config.js` | `WORKER_URL`, the Worker's address |
 | `worker/chat.js` | The Worker's logic: gate, tutor, CORS, validation, rate limiting (unit tested) |
 | `worker/index.js`, `worker/wrangler.toml` | The Worker's entry point (default export only: the runtime rejects other exports there) and its config |
 | `tests/` | Unit tests (`node --test tests/`) |
-| `404.html`, `.nojekyll`, `assets/` | GitHub Pages support files |
+| `404.html`, `.nojekyll` | GitHub Pages support files (the 404 page keeps its styles, including the logo, inline) |
+| `assets/`, `site.webmanifest` | Logo files, app icons, the share image (`og-image.png`) and the web app manifest |
 
 ### Safety and cost controls in the Worker
 
@@ -96,7 +107,7 @@ To run the Worker locally with the real model:
 node --test tests/
 ```
 
-The tests cover the scripted tutor (including that the answer never appears while a problem is locked) and the Worker with a mocked model (gate allow and deny, fail-closed parsing, CORS, the length cap, history trimming, rate limiting). They need no API key. GitHub Actions runs them on every push and pull request (`.github/workflows/tests.yml`).
+The tests cover the scripted tutor (including that the answer never appears while a problem is locked) and the Worker with a mocked model (gate allow and deny, fail-closed parsing, CORS, the length cap, history trimming, rate limiting), plus the logo markup, icon files, share tags and brand name. They need no API key. GitHub Actions runs them on every push and pull request (`.github/workflows/tests.yml`).
 
 Live-model test results are in [TESTING.md](TESTING.md).
 

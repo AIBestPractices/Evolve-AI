@@ -450,8 +450,6 @@ a { color: var(--taupe-light); }
 @media (max-width: 560px) {
   .header-inner { flex-direction: column; align-items: flex-start; gap: 0; padding-top: 6px; padding-bottom: 2px; }
   .nav-list { margin-left: -12px; }
-  .site-header .verve-logo { font-size: 20px; }
-  .hero-logo { margin-bottom: 24px; }
   .nav-list a { padding: 0 10px; font-size: 0.9rem; }
   html { scroll-padding-top: 120px; }
   .chat-log { height: 360px; }
@@ -460,6 +458,12 @@ a { color: var(--taupe-light); }
   .hero-robot { width: 64px; height: 72px; }
   .hero-quote p { font-size: 1.25rem; }
   .card { padding: 20px; }
+  .site-header .verve-logo { font-size: 20px; }
+  .hero-logo { margin-bottom: 24px; }
+}
+@media (max-width: 480px) {
+  /* Keep 24px between the hero logo and the screen edges (the page gutter is 16px here). */
+  .hero .hero-logo { width: calc(100% - 16px); margin-left: 8px; margin-right: 8px; }
 }
 @media (max-width: 380px) {
   .nav-list a { padding: 0 8px; font-size: 0.85rem; }
