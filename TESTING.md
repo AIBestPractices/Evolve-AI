@@ -414,3 +414,11 @@ Checks on each screen: the hero animation runs once and never loops; stepping th
 **Notes on the check:** the only console lines are the missing page's own 404 status (that is how GitHub Pages serves `404.html`) and, in WebKit only, a "Refused to apply a stylesheet" warning while a screenshot is taken. A separate test showed that warning comes from the screenshot tool: it appears the same number of times on the page from before this change and never while the page loads. Safari moves to links with Option+Tab, so the WebKit focus check focuses the logo directly after a key press.
 
 **Robot drawings replaced (same day):** the robot next to the hero quote and the robot head in the chat header are now the Verve AI `<>` mark (88px wide, 64px on phones; 30px in the chat header), in the dark-surface colours, hidden from screen readers like the drawings were. The hidden robot drawing definitions were removed. The browser check above was rerun after this change: 81 of 81 pass.
+
+## 12. Logo animation moved to the header (2026-11-30)
+
+The animated logo was taken out of the home-page hero. The logo in the site header now plays the same animation (variant A, "Slide and turn": same keyframes and timings) once on load: the V's slide in, turn into `<>` by 2.0 s, and the "verve AI" wordmark comes in by about 2.9 s. At rest, and with reduced motion, it is the finished logo. The 404 page keeps the static logo.
+
+**Unit tests:** 115 of 115 pass; the hero-logo tests were replaced by header-logo tests (animated header logo, static 404 logo, no logo in the hero, reduced motion, plays once).
+
+**Browser check** (Chromium at 390, 768 and 1280; Firefox and WebKit at 390 and 1280), against a local copy at `/Verve-AI/`: 88 of 88 checks pass. New checks: the header logo's animation runs once; frames at 0.6 s, 1.6 s and 3.2 s show the V's sliding (0°), turning (68°) and the finished `<` (90°) with the wordmark fully in; no sideways scrolling at any of those moments (the V's draw outside the small logo box while they slide in); no logo in the hero. With reduced motion, WebKit lists the site's own 0.01 ms reduced-motion transitions, so the check counts only CSS animations: none run on the logo.

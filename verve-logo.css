@@ -81,8 +81,18 @@
   100% { opacity: 1; transform: translateY(0); letter-spacing: -.01em; }
 }
 
+/* ===== Animated horizontal lockup (site header): variant A, "Slide and turn", once on load =====
+   Same keyframes and timings as the hero lockup. The mark lets the V's draw outside its box while
+   they slide in, and the wordmark comes in after the "<>" forms. At rest it is the finished logo. */
+.verve-logo--anim { --form: 2s; }
+.verve-logo--anim .verve-logo__mark { overflow: visible; }
+.verve-logo--anim :is(.verve-l, .verve-r) { animation: verve-ka 2.4s both; }
+.verve-logo--anim .verve-mark { animation: verve-pop .5s calc(var(--form) - .08s) both; }
+.verve-logo--anim .verve-ring { stroke-width: 6; animation: verve-ring .9s var(--form) forwards; } /* 6, not 2: the header mark is drawn ~5x smaller than the hero */
+.verve-logo--anim .verve-logo__word { display: inline-block; animation: verve-word .8s calc(var(--form) + .05s) both; }
+
 /* Static mode (animate={false}) and reduced motion: no animation, finished logo only */
 .verve-anim[data-static="true"] * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .verve-anim * { animation: none !important; }
+  .verve-anim *, .verve-logo--anim, .verve-logo--anim * { animation: none !important; }
 }

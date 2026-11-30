@@ -31,7 +31,7 @@ Example:
 
 ## Logo
 
-The Verve AI logo is two V letters that turn into code brackets: the left V rotates into `<`, the right V into `>`. The navbar and the 404 page show the finished logo, and the `<>` mark on its own appears next to the hero quote and in the chat header (it replaced the old robot drawings); on the home page the hero logo plays a short animation once on load (shown finished at once for people who turn off motion). Colours are the "Sky and aqua" palette, set in `verve-logo.css`; the wordmark uses the Sora font. The site is dark, so it uses the light-on-dark logo colours.
+The Verve AI logo is two V letters that turn into code brackets: the left V rotates into `<`, the right V into `>`. The logo in the site header plays the "Slide and turn" animation once when the page loads: the two V's slide in, turn into `<>`, and then "verve AI" appears (people who turn off motion see the finished logo at once). The 404 page shows the finished logo, and the `<>` mark on its own appears next to the hero quote and in the chat header (it replaced the old robot drawings). The hero section has no logo. Colours are the "Sky and aqua" palette, set in `verve-logo.css`; the wordmark uses the Sora font. The site is dark, so it uses the light-on-dark logo colours.
 
 ## Architecture
 

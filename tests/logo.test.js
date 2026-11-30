@@ -17,21 +17,40 @@ function element(html, re, tag) {
   return html.slice(start, end + tag.length + 3);
 }
 
-describe('static logo (navbar and 404 page)', () => {
-  for (const [name, html] of [['index.html', index], ['404.html', notFound]]) {
-    test(`${name}: the logo is a link named "Verve AI home" with hidden inner art`, () => {
-      const a = element(html, /<a class="verve-logo[^"]*"/, 'a');
+describe('header logo (animated) and 404 page logo (static)', () => {
+  const headerLogo = element(index, /<a class="verve-logo[^"]*"/, 'a');
+  const notFoundLogo = element(notFound, /<a class="verve-logo[^"]*"/, 'a');
+
+  for (const [name, a] of [['index.html header', headerLogo], ['404.html', notFoundLogo]]) {
+    test(`${name}: the logo is a link named "Verve AI home" with hidden inner art and the wordmark`, () => {
       assert.match(a, /aria-label="Verve AI home"/);
       assert.match(a, /<svg class="verve-logo__mark" viewBox="-140 -80 280 160" aria-hidden="true" focusable="false">/);
-      assert.match(a, /d="M-22 -65 L-126 0 L-22 65"/);
-      assert.match(a, /d="M22 -65 L126 0 L22 65"/);
       assert.match(a, /<span class="verve-logo__word" aria-hidden="true">verve<span class="verve-logo__ai">AI<\/span><\/span>/);
     });
   }
 
-  test('the navbar logo sits in the header and uses the dark-surface colours', () => {
-    const header = element(index, /<header class="site-header">/, 'header');
-    assert.match(header, /<a class="verve-logo verve-on-dark" href="#top" aria-label="Verve AI home">/);
+  test('the header logo sits in the header, uses the dark-surface colours and is the animated version', () => {
+    assert.ok(element(index, /<header class="site-header">/, 'header').includes(headerLogo));
+    assert.match(headerLogo, /<a class="verve-logo verve-logo--anim verve-on-dark" href="#top" aria-label="Verve AI home">/);
+  });
+
+  test('the header logo has both V shapes and the ring, which form the finished "<>" at rest', () => {
+    assert.equal(headerLogo.match(/<path class="verve-v" d="M-65 -52 L0 52 L65 -52"\/>/g).length, 2);
+    assert.match(headerLogo, /<g class="verve-l">/);
+    assert.match(headerLogo, /<g class="verve-r">/);
+    assert.match(headerLogo, /<circle class="verve-ring" cx="0" cy="0" r="110"\/>/);
+  });
+
+  test('the 404 page logo is the static "<>" (no animation)', () => {
+    assert.match(notFoundLogo, /d="M-22 -65 L-126 0 L-22 65"/);
+    assert.match(notFoundLogo, /d="M22 -65 L126 0 L22 65"/);
+    assert.doesNotMatch(notFound, /verve-logo--anim|verve-anim/);
+  });
+
+  test('the animated logo is only in the header: none in the hero', () => {
+    assert.equal(index.match(/verve-logo--anim/g).length, 1);
+    assert.doesNotMatch(index, /class="verve-anim/);
+    assert.doesNotMatch(element(index, /<section class="hero wrap"/, 'section'), /verve-logo|verve-word|verve-l"/);
   });
 });
 
@@ -53,35 +72,6 @@ describe('the Verve AI mark replaces the robot drawings', () => {
   });
 });
 
-describe('animated hero logo', () => {
-  const svg = element(index, /<svg class="verve-anim/, 'svg');
-
-  test('is an image named "Verve AI" in the hero, above the headline', () => {
-    assert.match(svg, /role="img" aria-label="Verve AI"/);
-    assert.match(svg, /viewBox="-200 -96 400 260"/);
-    const hero = index.indexOf('<div class="hero-copy">');
-    assert.ok(hero !== -1 && hero < index.indexOf(svg) && index.indexOf(svg) < index.indexOf('<h1'));
-  });
-
-  test('plays variant a on load (data-variant="a", data-static="false")', () => {
-    assert.match(svg, /data-variant="a"/);
-    assert.match(svg, /data-static="false"/);
-  });
-
-  test('has both V shapes, the ring and the wordmark', () => {
-    assert.equal(svg.match(/<path class="verve-v" d="M-65 -52 L0 52 L65 -52"\/>/g).length, 2);
-    assert.match(svg, /<g class="verve-l">/);
-    assert.match(svg, /<g class="verve-r">/);
-    assert.match(svg, /<circle class="verve-ring" cx="0" cy="0" r="110"\/>/);
-    assert.match(svg, /verve<tspan class="verve-ai" dx="14">AI<\/tspan>/);
-  });
-
-  test('appears only once, on the landing page', () => {
-    assert.equal(index.match(/class="verve-anim/g).length, 1);
-    assert.doesNotMatch(notFound, /verve-anim/);
-  });
-});
-
 describe('logo styles', () => {
   test('default palette tokens are exact', () => {
     for (const [k, v] of Object.entries({
@@ -91,9 +81,16 @@ describe('logo styles', () => {
     })) assert.match(css, new RegExp(`--${k}: ${v};`), k);
   });
 
-  test('data-static="true" and reduced motion switch the animation off', () => {
+  test('reduced motion switches the header animation off (and data-static="true" the hero one)', () => {
     assert.match(css, /\.verve-anim\[data-static="true"\] \* \{ animation: none !important; \}/);
-    assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.verve-anim \* \{ animation: none !important; \}/);
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.verve-anim \*, \.verve-logo--anim, \.verve-logo--anim \* \{ animation: none !important; \}/);
+  });
+
+  test('the header logo plays variant A ("Slide and turn") once, then the wordmark comes in', () => {
+    assert.match(css, /\.verve-logo--anim \{ --form: 2s; \}/);
+    assert.match(css, /\.verve-logo--anim :is\(\.verve-l, \.verve-r\) \{ animation: verve-ka 2\.4s both; \}/);
+    assert.match(css, /\.verve-logo--anim \.verve-logo__word \{ display: inline-block; animation: verve-word \.8s calc\(var\(--form\) \+ \.05s\) both; \}/);
+    assert.doesNotMatch(css, /infinite/);
   });
 
   test('each variant has its own animation', () => {

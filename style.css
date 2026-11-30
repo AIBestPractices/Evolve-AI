@@ -169,8 +169,6 @@ a { color: var(--taupe-light); }
   padding-top: 64px;
   padding-bottom: 72px;
 }
-/* Animated Verve AI logo above the headline; the hero is left-aligned, so no auto margins. */
-.hero-logo { margin: 0 0 32px; }
 .hero h1 {
   font-size: clamp(2.2rem, 4.6vw, 3.6rem);
   letter-spacing: -0.01em;
@@ -460,11 +458,6 @@ a { color: var(--taupe-light); }
   .hero-quote p { font-size: 1.25rem; }
   .card { padding: 20px; }
   .site-header .verve-logo { font-size: 20px; }
-  .hero-logo { margin-bottom: 24px; }
-}
-@media (max-width: 480px) {
-  /* Keep 24px between the hero logo and the screen edges (the page gutter is 16px here). */
-  .hero .hero-logo { width: calc(100% - 16px); margin-left: 8px; margin-right: 8px; }
 }
 @media (max-width: 380px) {
   .nav-list a { padding: 0 8px; font-size: 0.85rem; }
