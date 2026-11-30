@@ -9,8 +9,6 @@ Verve AI is a website with a science and math tutor chatbot, the **Think-First R
 
 The project shows how AI can benefit society when it is used as a tutor that builds thinking, not as an answer machine.
 
-Made for [CLASS / ASSIGNMENT NAME] by [YOUR NAME].
-
 ## How it works
 
 1. **Ask a question.** The student types a science or math question.
@@ -120,8 +118,3 @@ Then put the Worker URL into `config.js` and push.
 ## Keep costs under control
 
 Set a **monthly spend limit** on your Anthropic API account (Console → Settings → Limits). The Worker's caps keep each conversation cheap, but a spend limit is the real safety net if the site gets heavy traffic.
-
-## Sources
-
-- [ADD SOURCE 1: article or study on AI in education]
-- [ADD SOURCE 2: article or study on responsible AI use]
