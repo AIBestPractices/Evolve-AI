@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-**Status: complete (v1.0, 2026-11-26).** AI mode is live; 115 unit tests pass; checked on Chrome/Edge, Firefox and Safari (WebKit), on phones and tablets, and with JavaScript off. Test records: [TESTING.md](TESTING.md).
+**Status: complete (v1.0, 2026-11-26).** AI mode is live; 116 unit tests pass; checked on Chrome/Edge, Firefox and Safari (WebKit), on phones and tablets, and with JavaScript off. Test records: [TESTING.md](TESTING.md).
 
 - **Website:** https://aibestpractices.github.io/Verve-AI/
 - **Repository:** https://github.com/AIBestPractices/Verve-AI (renamed from `Think-First-Chatbot` on 2026-11-30; old GitHub links to the repository redirect here, but the old website address does not)
@@ -31,7 +31,7 @@ Example:
 
 ## Logo
 
-The Verve AI logo is two V letters that turn into code brackets: the left V rotates into `<`, the right V into `>`. The logo in the site header plays the "Slide and turn" animation once when the page loads: the two V's slide in, turn into `<>`, and then "verve AI" appears (people who turn off motion see the finished logo at once). The 404 page shows the finished logo, and the `<>` mark on its own appears next to the hero quote and in the chat header (it replaced the old robot drawings). The hero section has no logo. Colours are the "Sky and aqua" palette, set in `verve-logo.css`; the wordmark uses the Sora font. The site is dark, so it uses the light-on-dark logo colours.
+The Verve AI logo is two V letters that turn into code brackets: the left V rotates into `<`, the right V into `>`. The logo in the site header plays the "Slide and turn" animation when the page loads: the two V's slide in, turn into `<>`, and then "verve AI" appears (about 2.9 seconds). The finished logo then holds for 3.5 seconds and the animation plays again, on a loop. People who turn off motion in their device settings see the finished logo, with no animation. The 404 page shows the finished logo, and the `<>` mark on its own appears next to the hero quote and in the chat header (it replaced the old robot drawings). The hero section has no logo. Colours are the "Sky and aqua" palette, set in `verve-logo.css`; the wordmark uses the Sora font. The site is dark, so it uses the light-on-dark logo colours.
 
 ## Architecture
 

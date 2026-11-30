@@ -86,11 +86,19 @@ describe('logo styles', () => {
     assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.verve-anim \*, \.verve-logo--anim, \.verve-logo--anim \* \{ animation: none !important; \}/);
   });
 
-  test('the header logo plays variant A ("Slide and turn") once, then the wordmark comes in', () => {
-    assert.match(css, /\.verve-logo--anim \{ --form: 2s; \}/);
-    assert.match(css, /\.verve-logo--anim :is\(\.verve-l, \.verve-r\) \{ animation: verve-ka 2\.4s both; \}/);
-    assert.match(css, /\.verve-logo--anim \.verve-logo__word \{ display: inline-block; animation: verve-word \.8s calc\(var\(--form\) \+ \.05s\) both; \}/);
-    assert.doesNotMatch(css, /infinite/);
+  test('the header logo replays "Slide and turn" on a 6.4s loop (2.9s animation + 3.5s hold)', () => {
+    for (const [sel, name] of [[':is\\(\\.verve-l, \\.verve-r\\)', 'verve-loop-v'], ['\\.verve-mark', 'verve-loop-pop'],
+      ['\\.verve-ring', 'verve-loop-ring'], ['\\.verve-logo__word', 'verve-loop-word']]) {
+      assert.match(css, new RegExp(`\\.verve-logo--anim ${sel} \\{[^}]*animation: ${name} 6\\.4s infinite both; \\}`), name);
+    }
+    // The finished logo holds from the end of the animation (wordmark in at 44.53%) to the end of the cycle.
+    assert.match(css, /@keyframes verve-loop-v \{[\s\S]*?31\.5%, 100% \{ transform: translate\(var\(--fx\), 0\) rotate\(var\(--rot\)\); opacity: 1; \}/);
+    assert.match(css, /@keyframes verve-loop-word \{[\s\S]*?44\.53%, 100% \{ opacity: 1;/);
+  });
+
+  test('only the header logo loops; the hero lockup animations still play once', () => {
+    assert.equal(css.match(/infinite/g).length, 4);
+    assert.match(css, /\.verve-anim\[data-variant="a"\] :is\(\.verve-l, \.verve-r\) \{ animation: verve-ka 2\.4s both; \}/);
   });
 
   test('each variant has its own animation', () => {

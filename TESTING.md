@@ -422,3 +422,11 @@ The animated logo was taken out of the home-page hero. The logo in the site head
 **Unit tests:** 115 of 115 pass; the hero-logo tests were replaced by header-logo tests (animated header logo, static 404 logo, no logo in the hero, reduced motion, plays once).
 
 **Browser check** (Chromium at 390, 768 and 1280; Firefox and WebKit at 390 and 1280), against a local copy at `/Verve-AI/`: 88 of 88 checks pass. New checks: the header logo's animation runs once; frames at 0.6 s, 1.6 s and 3.2 s show the V's sliding (0°), turning (68°) and the finished `<` (90°) with the wordmark fully in; no sideways scrolling at any of those moments (the V's draw outside the small logo box while they slide in); no logo in the hero. With reduced motion, WebKit lists the site's own 0.01 ms reduced-motion transitions, so the check counts only CSS animations: none run on the logo.
+
+## 13. Header logo animation repeats (2026-11-30)
+
+The header logo now replays the "Slide and turn" animation on a loop: each 6.4 s cycle is the 2.9 s animation (same timings as before) followed by a 3.5 s hold on the finished logo. CSS cannot pause between repeats, so the hold is part of each keyframe timeline (`verve-loop-*` in `verve-logo.css`). Reduced motion still shows the finished logo with no animation. The hero lockup's own animations (not on any page now) still play once.
+
+**Unit tests:** 116 of 116 pass (the loop's four parts, the hold, and that only the header logo loops).
+
+**Browser check** (Chromium at 390, 768 and 1280; Firefox and WebKit at 390 and 1280): 95 of 95 checks pass. Stepping the loop: 0.6 s sliding (0°), 1.6 s turning (68°), 3.2 s finished (90°, wordmark in), 6.0 s still holding the finished logo, 7.0 s sliding in again (0°, wordmark hidden), 8.0 s turning (68°), 9.6 s finished again; no sideways scrolling at any of those moments.

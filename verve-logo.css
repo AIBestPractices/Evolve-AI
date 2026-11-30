@@ -81,15 +81,38 @@
   100% { opacity: 1; transform: translateY(0); letter-spacing: -.01em; }
 }
 
-/* ===== Animated horizontal lockup (site header): variant A, "Slide and turn", once on load =====
-   Same keyframes and timings as the hero lockup. The mark lets the V's draw outside its box while
-   they slide in, and the wordmark comes in after the "<>" forms. At rest it is the finished logo. */
-.verve-logo--anim { --form: 2s; }
+/* ===== Animated horizontal lockup (site header): variant A, "Slide and turn", on a loop =====
+   Each cycle is 6.4s: the animation (V's 0-2.4s, pop from 1.92s, ring 2.0-2.9s, wordmark 2.05-2.85s,
+   the same timings as the hero lockup) and then the finished logo holds for 3.5s before it replays.
+   CSS has no pause between repeats, so the hold is built into the keyframes below: each percentage
+   is the hero timing divided by 6.4s. The mark lets the V's draw outside its box while they slide in.
+   At rest, and with reduced motion, it is the finished logo. */
 .verve-logo--anim .verve-logo__mark { overflow: visible; }
-.verve-logo--anim :is(.verve-l, .verve-r) { animation: verve-ka 2.4s both; }
-.verve-logo--anim .verve-mark { animation: verve-pop .5s calc(var(--form) - .08s) both; }
-.verve-logo--anim .verve-ring { stroke-width: 6; animation: verve-ring .9s var(--form) forwards; } /* 6, not 2: the header mark is drawn ~5x smaller than the hero */
-.verve-logo--anim .verve-logo__word { display: inline-block; animation: verve-word .8s calc(var(--form) + .05s) both; }
+.verve-logo--anim :is(.verve-l, .verve-r) { animation: verve-loop-v 6.4s infinite both; }
+.verve-logo--anim .verve-mark { animation: verve-loop-pop 6.4s infinite both; }
+.verve-logo--anim .verve-ring { stroke-width: 6; animation: verve-loop-ring 6.4s infinite both; } /* 6, not 2: the header mark is drawn ~5x smaller than the hero */
+.verve-logo--anim .verve-logo__word { display: inline-block; animation: verve-loop-word 6.4s infinite both; }
+
+/* verve-ka (2.4s) on a 6.4s cycle: 38% -> 14.25%, 46% -> 17.25%, 84% -> 31.5%, then hold */
+@keyframes verve-loop-v {
+  0%      { transform: translate(var(--sx), 0) rotate(0deg); opacity: 0; animation-timing-function: cubic-bezier(.16,.84,.3,1); }
+  14.25%  { transform: translate(var(--mx), 0) rotate(0deg); opacity: 1; }
+  17.25%  { transform: translate(var(--mx), 0) rotate(0deg); animation-timing-function: cubic-bezier(.68,-.4,.27,1.4); }
+  31.5%, 100% { transform: translate(var(--fx), 0) rotate(var(--rot)); opacity: 1; }
+}
+/* verve-pop (.5s from 1.92s): 30% -> 37.81% */
+@keyframes verve-loop-pop { 0%, 30% { transform: scale(1); } 33.13% { transform: scale(1.07); } 37.81%, 100% { transform: scale(1); } }
+/* verve-ring (.9s from 2.0s): 31.25% -> 45.31% */
+@keyframes verve-loop-ring {
+  0%, 31.24% { transform: scale(.55); opacity: 0; }
+  31.25%     { transform: scale(.55); opacity: .75; }
+  45.31%, 100% { transform: scale(1.7); opacity: 0; }
+}
+/* verve-word (.8s from 2.05s): 32.03% -> 44.53% */
+@keyframes verve-loop-word {
+  0%, 32.03% { opacity: 0; transform: translateY(14px); letter-spacing: .22em; }
+  44.53%, 100% { opacity: 1; transform: translateY(0); letter-spacing: -.01em; }
+}
 
 /* Static mode (animate={false}) and reduced motion: no animation, finished logo only */
 .verve-anim[data-static="true"] * { animation: none !important; }
