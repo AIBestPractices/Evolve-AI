@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-**Status: complete (v1.0, 2026-11-26).** AI mode is live; 112 unit tests pass; checked on Chrome/Edge, Firefox and Safari (WebKit), on phones and tablets, and with JavaScript off. Test records: [TESTING.md](TESTING.md).
+**Status: complete (v1.0, 2026-11-26).** AI mode is live; 115 unit tests pass; checked on Chrome/Edge, Firefox and Safari (WebKit), on phones and tablets, and with JavaScript off. Test records: [TESTING.md](TESTING.md).
 
 - **Website:** https://aibestpractices.github.io/Verve-AI/
 - **Repository:** https://github.com/AIBestPractices/Verve-AI (renamed from `Think-First-Chatbot` on 2026-11-30; old GitHub links to the repository redirect here, but the old website address does not)
@@ -31,7 +31,7 @@ Example:
 
 ## Logo
 
-The Verve AI logo is two V letters that turn into code brackets: the left V rotates into `<`, the right V into `>`. The navbar and the 404 page show the finished logo; on the home page the hero logo plays a short animation once on load (shown finished at once for people who turn off motion). Colours are the "Sky and aqua" palette, set in `verve-logo.css`; the wordmark uses the Sora font. The site is dark, so it uses the light-on-dark logo colours.
+The Verve AI logo is two V letters that turn into code brackets: the left V rotates into `<`, the right V into `>`. The navbar and the 404 page show the finished logo, and the `<>` mark on its own appears next to the hero quote and in the chat header (it replaced the old robot drawings); on the home page the hero logo plays a short animation once on load (shown finished at once for people who turn off motion). Colours are the "Sky and aqua" palette, set in `verve-logo.css`; the wordmark uses the Sora font. The site is dark, so it uses the light-on-dark logo colours.
 
 ## Architecture
 

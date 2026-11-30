@@ -192,7 +192,8 @@ a { color: var(--taupe-light); }
   padding-top: 28px;
   border-top: 1px solid var(--line-1);
 }
-.hero-robot { width: 88px; height: 99px; flex: none; }
+.hero-mark { width: 88px; height: auto; flex: none; }
+.hero-mark .verve-v, .chat-icon .verve-v { stroke-width: 22; }
 .hero-quote blockquote { margin: 0; }
 .hero-quote p {
   font-family: var(--serif);
@@ -218,7 +219,7 @@ a { color: var(--taupe-light); }
   background: var(--surface-2);
   border-bottom: 1px solid var(--line-2);
 }
-.chat-icon { width: 28px; height: 26px; flex: none; }
+.chat-icon { width: 30px; height: auto; flex: none; }
 .chat-head h2 { font-size: 1.2rem; margin-right: auto; }
 .rule-chip {
   display: inline-flex;
@@ -455,7 +456,7 @@ a { color: var(--taupe-light); }
   .chat-log { height: 360px; }
   .msg { max-width: 92%; }
   .hero-quote { gap: 14px; }
-  .hero-robot { width: 64px; height: 72px; }
+  .hero-mark { width: 64px; }
   .hero-quote p { font-size: 1.25rem; }
   .card { padding: 20px; }
   .site-header .verve-logo { font-size: 20px; }

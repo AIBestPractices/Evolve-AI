@@ -30,39 +30,6 @@
   <script type="module" src="script.js"></script>
 </head>
 <body>
-  <!-- Reusable robot drawings -->
-  <svg width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
-    <defs>
-      <symbol id="robot" viewBox="0 0 64 72">
-        <g fill="none" stroke="#C9CCD1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="32" y1="9" x2="32" y2="16"/>
-          <rect x="13" y="16" width="38" height="27" rx="8" fill="#151517"/>
-          <rect x="18" y="22" width="28" height="13" rx="6" fill="#0B0B0C"/>
-          <line x1="9" y1="26" x2="13" y2="26"/>
-          <line x1="51" y1="26" x2="55" y2="26"/>
-          <line x1="32" y1="43" x2="32" y2="48"/>
-          <rect x="18" y="48" width="28" height="20" rx="5" fill="#151517"/>
-          <line x1="18" y1="54" x2="11" y2="61"/>
-          <line x1="46" y1="54" x2="53" y2="61"/>
-        </g>
-        <circle cx="32" cy="7" r="3" fill="#A89888"/>
-        <circle cx="26" cy="28.5" r="2.2" fill="#D6CBBE"/>
-        <circle cx="38" cy="28.5" r="2.2" fill="#D6CBBE"/>
-        <rect x="25" y="56" width="14" height="3.5" rx="1.75" fill="#A89888"/>
-      </symbol>
-      <symbol id="robot-head" viewBox="0 0 48 44">
-        <g fill="none" stroke="#C9CCD1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="24" y1="8" x2="24" y2="13"/>
-          <rect x="6" y="13" width="36" height="27" rx="8" fill="#151517"/>
-          <rect x="11" y="19" width="26" height="13" rx="6" fill="#0B0B0C"/>
-        </g>
-        <circle cx="24" cy="6" r="3" fill="#A89888"/>
-        <circle cx="18.5" cy="25.5" r="2.2" fill="#D6CBBE"/>
-        <circle cx="29.5" cy="25.5" r="2.2" fill="#D6CBBE"/>
-      </symbol>
-    </defs>
-  </svg>
-
   <a class="skip-link" href="#chat">Skip to the chatbot</a>
 
   <header class="site-header">
@@ -99,7 +66,10 @@
         <p class="lede">A science and math tutor that won't just hand over the answer. Tell it how you'd approach the problem, and it guides you the rest of the way.</p>
         <a class="btn btn-primary" href="#chat" id="cta">Try the chatbot</a>
         <figure class="hero-quote">
-          <svg class="hero-robot" aria-hidden="true" focusable="false"><use href="#robot"/></svg>
+          <svg class="hero-mark verve-on-dark" viewBox="-140 -80 280 160" aria-hidden="true" focusable="false">
+            <path class="verve-v verve-v--lt" d="M-22 -65 L-126 0 L-22 65"/>
+            <path class="verve-v verve-v--gt" d="M22 -65 L126 0 L22 65"/>
+          </svg>
           <blockquote>
             <p>&ldquo;Before I answer: what's your approach?&rdquo;</p>
           </blockquote>
@@ -109,7 +79,10 @@
       <div class="hero-chat">
         <section class="chat-card" id="chat" aria-labelledby="chat-title" tabindex="-1">
           <header class="chat-head">
-            <svg class="chat-icon" aria-hidden="true" focusable="false"><use href="#robot-head"/></svg>
+            <svg class="chat-icon verve-on-dark" viewBox="-140 -80 280 160" aria-hidden="true" focusable="false">
+              <path class="verve-v verve-v--lt" d="M-22 -65 L-126 0 L-22 65"/>
+              <path class="verve-v verve-v--gt" d="M22 -65 L126 0 L22 65"/>
+            </svg>
             <h2 id="chat-title">Think-First Robot</h2>
             <span class="rule-chip">
               <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">

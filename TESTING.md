@@ -397,7 +397,7 @@ The repository was renamed from `Think-First-Chatbot` to `Verve-AI`, so the site
 
 The Think First logo and name were replaced with the Verve AI logo: the static logo in the navbar and on the 404 page, the animated logo (variant A, "Slide and turn") in the home-page hero, new favicon and app icons, a share image and a web app manifest. The chatbot's own name (the Think-First Robot) and the think-first rule are unchanged.
 
-**Unit tests:** 112 of 112 pass (`node --test tests/`), including 20 new tests in `tests/logo.test.js` for the logo markup, the logo styles, the icon files and sizes, the share tags, the manifest and the brand name.
+**Unit tests:** 115 of 115 pass (`node --test tests/`), including 23 new tests in `tests/logo.test.js` for the logo markup, the logo styles, the icon files and sizes, the share tags, the manifest, the brand name, and that no robot drawing is left on any page.
 
 **Browser check** with Playwright (Chromium 159, Firefox 159, WebKit 27.2) against a local copy served at `/Verve-AI/` like GitHub Pages: 81 of 81 checks pass.
 
@@ -412,3 +412,5 @@ Checks on each screen: the hero animation runs once and never loops; stepping th
 **Fixed during the check:** on phones the hero logo sat 16px from the screen edges (the page gutter) instead of the required 24px; it now has 8px extra on each side.
 
 **Notes on the check:** the only console lines are the missing page's own 404 status (that is how GitHub Pages serves `404.html`) and, in WebKit only, a "Refused to apply a stylesheet" warning while a screenshot is taken. A separate test showed that warning comes from the screenshot tool: it appears the same number of times on the page from before this change and never while the page loads. Safari moves to links with Option+Tab, so the WebKit focus check focuses the logo directly after a key press.
+
+**Robot drawings replaced (same day):** the robot next to the hero quote and the robot head in the chat header are now the Verve AI `<>` mark (88px wide, 64px on phones; 30px in the chat header), in the dark-surface colours, hidden from screen readers like the drawings were. The hidden robot drawing definitions were removed. The browser check above was rerun after this change: 81 of 81 pass.

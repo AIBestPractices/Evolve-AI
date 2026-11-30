@@ -35,6 +35,24 @@ describe('static logo (navbar and 404 page)', () => {
   });
 });
 
+describe('the Verve AI mark replaces the robot drawings', () => {
+  for (const cls of ['hero-mark', 'chat-icon']) {
+    test(`${cls} is the "<>" mark, hidden from screen readers`, () => {
+      const svg = element(index, new RegExp(`<svg class="${cls} verve-on-dark"`), 'svg');
+      assert.match(svg, /viewBox="-140 -80 280 160" aria-hidden="true" focusable="false"/);
+      assert.match(svg, /<path class="verve-v verve-v--lt" d="M-22 -65 L-126 0 L-22 65"\/>/);
+      assert.match(svg, /<path class="verve-v verve-v--gt" d="M22 -65 L126 0 L22 65"\/>/);
+    });
+  }
+
+  test('no robot drawing is left on any page', () => {
+    for (const html of [index, notFound]) {
+      assert.doesNotMatch(html, /id="robot|href="#robot|hero-robot|viewBox="0 0 64 72"|viewBox="0 0 48 44"/);
+    }
+    assert.doesNotMatch(read('assets/favicon.svg'), /#A89888|#D6CBBE/); // the robot's taupe eyes and antenna
+  });
+});
+
 describe('animated hero logo', () => {
   const svg = element(index, /<svg class="verve-anim/, 'svg');
 
