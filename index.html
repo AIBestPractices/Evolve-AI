@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Only this site's own scripts and styles, Google Fonts, and the Worker (localhost:8787 for local testing). -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://think-first-ai.salhemamalik29.workers.dev http://localhost:8787; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <title>Think First: an AI tutor that builds thinking</title>
-  <meta name="description" content="Think First is a science and math tutor chatbot that asks students to explain their thinking before it helps. A demonstration of AI as a tutor, not an answer machine.">
+  <title>Verve AI: an AI tutor that builds thinking</title>
+  <meta name="description" content="Verve AI is a science and math tutor chatbot that asks students to explain their thinking before it helps. A demonstration of AI as a tutor, not an answer machine.">
   <meta name="theme-color" content="#0B0B0C">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,500;1,400;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,500;1,400;1,500&family=Sora:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="verve-logo.css">
   <script type="module" src="script.js"></script>
 </head>
 <body>
@@ -54,9 +55,12 @@
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="#top" aria-label="Think First, back to top">
-        <svg class="brand-logo" aria-hidden="true" focusable="false"><use href="#robot-head"/></svg>
-        <span class="wordmark">Think First</span>
+      <a class="verve-logo verve-on-dark" href="#top" aria-label="Verve AI home">
+        <svg class="verve-logo__mark" viewBox="-140 -80 280 160" aria-hidden="true" focusable="false">
+          <path class="verve-v verve-v--lt" d="M-22 -65 L-126 0 L-22 65"/>
+          <path class="verve-v verve-v--gt" d="M22 -65 L126 0 L22 65"/>
+        </svg>
+        <span class="verve-logo__word" aria-hidden="true">verve<span class="verve-logo__ai">AI</span></span>
       </a>
       <nav aria-label="Main">
         <ul class="nav-list">
@@ -71,6 +75,14 @@
   <main id="top">
     <section class="hero wrap" aria-labelledby="hero-title">
       <div class="hero-copy">
+        <svg class="verve-anim verve-on-dark hero-logo" data-variant="a" data-static="false" viewBox="-200 -96 400 260" role="img" aria-label="Verve AI">
+          <circle class="verve-ring" cx="0" cy="0" r="110"/>
+          <g class="verve-mark">
+            <g class="verve-l"><path class="verve-v" d="M-65 -52 L0 52 L65 -52"/></g>
+            <g class="verve-r"><path class="verve-v" d="M-65 -52 L0 52 L65 -52"/></g>
+          </g>
+          <text class="verve-word" x="0" y="144" text-anchor="middle">verve<tspan class="verve-ai" dx="14">AI</tspan></text>
+        </svg>
         <h1 id="hero-title">Explain your thinking first. Then the robot helps.</h1>
         <p class="lede">A science and math tutor that won't just hand over the answer. Tell it how you'd approach the problem, and it guides you the rest of the way.</p>
         <a class="btn btn-primary" href="#chat" id="cta">Try the chatbot</a>

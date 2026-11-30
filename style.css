@@ -1,4 +1,4 @@
-/* Think First: black, silver, taupe. */
+/* Verve AI site styles: black, silver, taupe. The logo has its own file, verve-logo.css. */
 :root {
   --black: #0B0B0C;
   --surface-1: #151517;
@@ -117,21 +117,8 @@ a { color: var(--taupe-light); }
   gap: 12px;
   min-height: 64px;
 }
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  color: var(--silver-1);
-  text-decoration: none;
-}
-.brand-logo { width: 30px; height: 28px; }
-.wordmark {
-  font-family: var(--serif);
-  font-size: 1.35rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-}
+/* Navbar logo: the Verve AI static lockup (verve-logo.css) at 24px, 20px on phones. */
+.site-header .verve-logo { font-size: 24px; min-height: 44px; }
 .nav-list {
   display: flex;
   gap: 4px;
@@ -182,6 +169,8 @@ a { color: var(--taupe-light); }
   padding-top: 64px;
   padding-bottom: 72px;
 }
+/* Animated Verve AI logo above the headline; the hero is left-aligned, so no auto margins. */
+.hero-logo { margin: 0 0 32px; }
 .hero h1 {
   font-size: clamp(2.2rem, 4.6vw, 3.6rem);
   letter-spacing: -0.01em;
@@ -461,6 +450,8 @@ a { color: var(--taupe-light); }
 @media (max-width: 560px) {
   .header-inner { flex-direction: column; align-items: flex-start; gap: 0; padding-top: 6px; padding-bottom: 2px; }
   .nav-list { margin-left: -12px; }
+  .site-header .verve-logo { font-size: 20px; }
+  .hero-logo { margin-bottom: 24px; }
   .nav-list a { padding: 0 10px; font-size: 0.9rem; }
   html { scroll-padding-top: 120px; }
   .chat-log { height: 360px; }
