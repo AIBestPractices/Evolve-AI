@@ -516,7 +516,7 @@ Cloudflare details were checked against Cloudflare's docs:
 | Chat request 4 | 429, reason `daily` |
 | POST to `/` | 404 |
 
-Worker log lines were only `chat failed 401 setup`. No answers from the real model were tested: that needs the real key and costs money. Run `node scripts/live-check.mjs` against `wrangler dev` with the real key before deploying (section 19 will record it).
+Worker log lines were only `chat failed 401 setup`. No answers from the real model were tested: that needs the real key and costs money. Run `node scripts/live-check.mjs` against `wrangler dev` with the real key before deploying, and record the result here.
 
 Not verified: whether streaming a long the advanced model answer through the SDK stays within the Workers Free plan's 10 ms CPU limit per request. If the dashboard shows "exceeded CPU" errors after deploying, the Workers Paid plan raises that limit.
 
@@ -571,3 +571,30 @@ Found and fixed:
 - a repaint queued during streaming could wipe the "Stopped" or error note added at the end;
 - `__name__` was rendered as bold, eating the underscores;
 - `.btn { display: inline-flex }` overrode the `hidden` attribute, so hidden buttons (Stop, "Clear all ticks", the theme toggle without JavaScript) still showed. A global `[hidden] { display: none !important }` rule now wins.
+
+## 19. Docs and cleanup (2026-12-01, branch `feat/best-practices-site`)
+
+New README, `docs/CHAT_GUIDE.md`, `docs/CONTENT_GUIDE.md` and `LICENSE` (MIT for code, CC BY 4.0 for written content, as agreed).
+
+These README details were checked against their sources on 1 December 2026:
+- **Cloudflare docs:** the workers.dev subdomain change, custom domains, `wrangler rollback` (with no version id it returns to the version before the latest), `wrangler delete`, and the Free plan's 10 ms CPU limit per request.
+- **Anthropic's pricing page:** the fast model at $0.10 input and $0.50 output per million tokens for prompts up to 100,000 tokens; the advanced model at $2 and $10.
+
+Cloudflare's docs do not say whether an old workers.dev subdomain keeps working after a change, so the README says that.
+
+**Old-name inventory**, from `git grep` for Verve, Think First, robot and the old username:
+
+| Where | Decision |
+|---|---|
+| README (old tutor description, rename history) | Removed (rewritten) |
+| `config.js`, `chat.html` (username as the Cloudflare `workers.dev` subdomain) | Kept until renamed; steps in README "Rename the chatbot server address" |
+| `worker/wrangler.toml`, README deploy steps (`think-first-ai`, the old Worker's name) | Kept; needed to retire that Worker |
+| `TESTING.md` sections 1–14 | Kept: dated test records |
+| `tutor.js` "say what you think first" | Ordinary phrase, kept |
+| `style.css` "Roboto" | Font name, not a match |
+
+No course names were found. The GitHub repository's About text still describes the earlier site; changing it is a deploy step, done when the new site goes live.
+
+**Unit tests: 176 of 176 pass.**
+- Three new tests in `tests/site.test.js`: the docs exist and are linked from the README; the README has no angle-bracket fill-ins and covers deploy, rollback, renaming, cost and license; old names are gone from the README and guides.
+- The placeholder and old-name check now also covers the README, both guides and `LICENSE`.

@@ -187,7 +187,7 @@ describe('safety and hygiene', () => {
   });
 
   test('no fill-in placeholders or old names', () => {
-    for (const f of ['index.html', '404.html', 'chat.html', 'chat-ui.js', 'render.js', 'site.js', 'downloads/AI_CODING_RULES.md', 'docs/SOURCES_AUDIT.md']) {
+    for (const f of ['index.html', '404.html', 'chat.html', 'chat-ui.js', 'render.js', 'site.js', 'downloads/AI_CODING_RULES.md', 'docs/SOURCES_AUDIT.md', 'docs/CHAT_GUIDE.md', 'docs/CONTENT_GUIDE.md', 'README.md', 'LICENSE']) {
       const text = read(f);
       assert.doesNotMatch(text, /\[(?:YOUR|ADD|TODO|TBD|INSERT)[^\]]*\]/i, f);
       assert.doesNotMatch(text, /\bTODO\b|\bTBD\b|lorem ipsum/i, f);
@@ -205,6 +205,31 @@ describe('safety and hygiene', () => {
     for (const f of ['site.js', 'theme.js']) {
       const code = read(f).split('\n').map((l) => l.replace(/^\s*\/\/.*$/, '').replace(/\s\/\/ .*$/, '')).join('\n');
       for (const [re, what] of rules) assert.doesNotMatch(code, re, `${f} uses ${what}`);
+    }
+  });
+});
+
+describe('docs', () => {
+  test('the README, guides and license exist and link to each other', () => {
+    const readme = read('README.md');
+    for (const f of ['docs/CHAT_GUIDE.md', 'docs/CONTENT_GUIDE.md', 'docs/SOURCES_AUDIT.md', 'LICENSE', 'TESTING.md']) {
+      assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), f);
+      assert.ok(readme.includes(f.replace('docs/', '')), `README links ${f}`);
+    }
+    assert.match(read('LICENSE'), /MIT License/);
+    assert.match(read('LICENSE'), /CC BY 4\.0/);
+  });
+
+  test('the README has no angle-bracket fill-ins and covers deploy, rollback and renaming', () => {
+    const readme = read('README.md');
+    assert.doesNotMatch(readme, /<(?:your|subdomain|merge|worker)[^>]*>/i);
+    for (const h of ['## Deploy', '### Roll back', '## Rename the chatbot server address', '## Cost', '## License']) assert.ok(readme.includes(h), h);
+  });
+
+  test('old names are gone from the README and guides', () => {
+    for (const f of ['README.md', 'docs/CHAT_GUIDE.md', 'docs/CONTENT_GUIDE.md']) {
+      const text = read(f).replace(/think-first-ai/g, ''); // the old Worker's name, kept in the steps that retire it
+      assert.doesNotMatch(text, /verve|think[ -]first|robot/i, f);
     }
   });
 });
