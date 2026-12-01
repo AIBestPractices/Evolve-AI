@@ -1,4 +1,4 @@
-# Verve AI: testing
+# Evolve AI: testing
 
 This file records what was tested, how, and the results. Dates are when the check was run.
 
@@ -430,3 +430,13 @@ The header logo now replays the "Slide and turn" animation on a loop: each 6.4 s
 **Unit tests:** 116 of 116 pass (the loop's four parts, the hold, and that only the header logo loops).
 
 **Browser check** (Chromium at 390, 768 and 1280; Firefox and WebKit at 390 and 1280): 95 of 95 checks pass. Stepping the loop: 0.6 s sliding (0°), 1.6 s turning (68°), 3.2 s finished (90°, wordmark in), 6.0 s still holding the finished logo, 7.0 s sliding in again (0°, wordmark hidden), 8.0 s turning (68°), 9.6 s finished again; no sideways scrolling at any of those moments.
+
+## 14. Renamed to Evolve AI (2026-12-01, branch `feat/evolve-ai-rename`)
+
+The name changed from Verve AI to Evolve AI. The repository was renamed from `Verve-AI` to `Evolve-AI`, so the site moved to `https://aibestpractices.github.io/Evolve-AI/` (repository: `https://github.com/AIBestPractices/Evolve-AI`). The `<>` mark, its colours and the header animation are unchanged; only the word changed. Sections 10 to 13 above are kept as they were written, so they still say Verve.
+
+What changed: the wordmark reads "evolve AI" in the header and on the 404 page; the page title, description, share tags, web app name, 404 text and logo link name say Evolve AI; the share image URL points to `/Evolve-AI/`; the logo stylesheet is now `evolve-logo.css` and its class names, colour tokens and keyframes use `evolve-` instead of `verve-`; the share image (`og-image.png`) and the README logos (`evolve-ai-logo.png`, `evolve-ai-logo-dark.png`, renamed from `verve-ai-logo*.png`) were redrawn with the new word, using the same lockup, Sora font and colours. The app icons and favicon show only the mark, so they did not change. The Worker needs no change: it allows the origin `https://aibestpractices.github.io`, which is the same after the rename.
+
+**Unit tests:** 116 of 116 pass (the logo tests now check for the Evolve AI name, `evolve-` classes and the `/Evolve-AI/` share image).
+
+**Rendering check** (headless Chromium): the header logo at rest (reduced motion) shows `<>` then "evolve AI" lined up with the nav links at 1280px; while animating, the V's still slide in and turn; the 404 page shows the logo and "Back to Evolve AI".

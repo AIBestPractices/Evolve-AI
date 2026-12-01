@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Page not found · Verve AI</title>
+  <title>Page not found · Evolve AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Newsreader:wght@500&family=Sora:wght@600;700&display=swap" rel="stylesheet">
@@ -26,38 +26,38 @@
       background: #E2E4E8; color: #0B0B0C; border-radius: 10px; font-weight: 600; text-decoration: none;
     }
     #home:focus-visible { outline: 2px solid #D6CBBE; outline-offset: 3px; }
-    /* Verve AI static logo, copied from verve-logo.css (on-dark colours) for the same reason. */
-    .verve-logo {
-      --verve-lt: #C5E3FF; --verve-gt: #BDEEEA; --verve-word: #F3F9FF; --verve-ai: #C5E3FF;
+    /* Evolve AI static logo, copied from evolve-logo.css (on-dark colours) for the same reason. */
+    .evolve-logo {
+      --evolve-lt: #C5E3FF; --evolve-gt: #BDEEEA; --evolve-word: #F3F9FF; --evolve-ai: #C5E3FF;
       display: inline-flex; align-items: center; gap: .5em; font-size: 30px; line-height: 1;
-      text-decoration: none; color: var(--verve-word); margin-bottom: 8px;
+      text-decoration: none; color: var(--evolve-word); margin-bottom: 8px;
     }
-    .verve-logo__mark { display: block; flex: none; height: 1.35em; width: auto; }
-    .verve-v { fill: none; stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; }
-    .verve-v--lt { stroke: var(--verve-lt); }
-    .verve-v--gt { stroke: var(--verve-gt); }
-    .verve-logo__word { font: 600 1em/1 "Sora", system-ui, sans-serif; letter-spacing: -.01em; }
-    .verve-logo__ai { margin-left: .28em; font-size: .58em; font-weight: 700; letter-spacing: .06em; color: var(--verve-ai); }
-    .verve-logo:focus-visible { outline: 3px solid var(--verve-lt); outline-offset: 4px; border-radius: 8px; }
+    .evolve-logo__mark { display: block; flex: none; height: 1.35em; width: auto; }
+    .evolve-v { fill: none; stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; }
+    .evolve-v--lt { stroke: var(--evolve-lt); }
+    .evolve-v--gt { stroke: var(--evolve-gt); }
+    .evolve-logo__word { font: 600 1em/1 "Sora", system-ui, sans-serif; letter-spacing: -.01em; }
+    .evolve-logo__ai { margin-left: .28em; font-size: .58em; font-weight: 700; letter-spacing: .06em; color: var(--evolve-ai); }
+    .evolve-logo:focus-visible { outline: 3px solid var(--evolve-lt); outline-offset: 4px; border-radius: 8px; }
   </style>
 </head>
 <body>
   <main>
-    <a class="verve-logo" id="logo" href="./" aria-label="Verve AI home">
-      <svg class="verve-logo__mark" viewBox="-140 -80 280 160" aria-hidden="true" focusable="false">
-        <path class="verve-v verve-v--lt" d="M-22 -65 L-126 0 L-22 65"/>
-        <path class="verve-v verve-v--gt" d="M22 -65 L126 0 L22 65"/>
+    <a class="evolve-logo" id="logo" href="./" aria-label="Evolve AI home">
+      <svg class="evolve-logo__mark" viewBox="-140 -80 280 160" aria-hidden="true" focusable="false">
+        <path class="evolve-v evolve-v--lt" d="M-22 -65 L-126 0 L-22 65"/>
+        <path class="evolve-v evolve-v--gt" d="M22 -65 L126 0 L22 65"/>
       </svg>
-      <span class="verve-logo__word" aria-hidden="true">verve<span class="verve-logo__ai">AI</span></span>
+      <span class="evolve-logo__word" aria-hidden="true">evolve<span class="evolve-logo__ai">AI</span></span>
     </a>
     <p class="code">404</p>
     <h1>This page doesn't exist.</h1>
     <p>Before you look elsewhere: what's your approach? The tutor is back on the home page.</p>
-    <a id="home" href="./">Back to Verve AI</a>
+    <a id="home" href="./">Back to Evolve AI</a>
   </main>
   <script>
     // Point the logo and the button at the site root. On github.io the first folder in the path is the repo
-    // (for example /Verve-AI/), so this keeps working if the repo is renamed again.
+    // (for example /Evolve-AI/), so this keeps working if the repo is renamed again.
     (function () {
       if (!/\.github\.io$/i.test(location.hostname)) return;
       var first = location.pathname.split('/')[1];

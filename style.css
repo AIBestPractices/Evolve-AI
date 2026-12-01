@@ -1,4 +1,4 @@
-/* Verve AI site styles: black, silver, taupe. The logo has its own file, verve-logo.css. */
+/* Evolve AI site styles: black, silver, taupe. The logo has its own file, evolve-logo.css. */
 :root {
   --black: #0B0B0C;
   --surface-1: #151517;
@@ -117,8 +117,8 @@ a { color: var(--taupe-light); }
   gap: 12px;
   min-height: 64px;
 }
-/* Navbar logo: the Verve AI static lockup (verve-logo.css) at 24px, 20px on phones. */
-.site-header .verve-logo { font-size: 24px; min-height: 44px; }
+/* Navbar logo: the Evolve AI static lockup (evolve-logo.css) at 24px, 20px on phones. */
+.site-header .evolve-logo { font-size: 24px; min-height: 44px; }
 .nav-list {
   display: flex;
   gap: 4px;
@@ -191,7 +191,7 @@ a { color: var(--taupe-light); }
   border-top: 1px solid var(--line-1);
 }
 .hero-mark { width: 88px; height: auto; flex: none; }
-.hero-mark .verve-v, .chat-icon .verve-v { stroke-width: 22; }
+.hero-mark .evolve-v, .chat-icon .evolve-v { stroke-width: 22; }
 .hero-quote blockquote { margin: 0; }
 .hero-quote p {
   font-family: var(--serif);
@@ -457,7 +457,7 @@ a { color: var(--taupe-light); }
   .hero-mark { width: 64px; }
   .hero-quote p { font-size: 1.25rem; }
   .card { padding: 20px; }
-  .site-header .verve-logo { font-size: 20px; }
+  .site-header .evolve-logo { font-size: 20px; }
 }
 @media (max-width: 380px) {
   .nav-list a { padding: 0 8px; font-size: 0.85rem; }

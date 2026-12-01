@@ -1,16 +1,16 @@
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/verve-ai-logo-dark.png">
-    <img src="assets/verve-ai-logo.png" alt="Verve AI" width="320">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/evolve-ai-logo-dark.png">
+    <img src="assets/evolve-ai-logo.png" alt="Evolve AI" width="320">
   </picture>
 </h1>
 
 **Status: complete (v1.0, 2026-11-26).** AI mode is live; 116 unit tests pass; checked on Chrome/Edge, Firefox and Safari (WebKit), on phones and tablets, and with JavaScript off. Test records: [TESTING.md](TESTING.md).
 
-- **Website:** https://aibestpractices.github.io/Verve-AI/
-- **Repository:** https://github.com/AIBestPractices/Verve-AI (renamed from `Think-First-Chatbot` on 2026-11-30; old GitHub links to the repository redirect here, but the old website address does not)
+- **Website:** https://aibestpractices.github.io/Evolve-AI/
+- **Repository:** https://github.com/AIBestPractices/Evolve-AI (renamed from `Verve-AI` on 2026-12-01, and before that from `Think-First-Chatbot`; old GitHub links to the repository redirect here, but old website addresses do not)
 
-Verve AI is a website with a science and math tutor chatbot, the **Think-First Robot**. It won't give an answer until the student explains their thinking. Then it guides them with an example or a hint, so the student reaches the answer themselves.
+Evolve AI is a website with a science and math tutor chatbot, the **Think-First Robot**. It won't give an answer until the student explains their thinking. Then it guides them with an example or a hint, so the student reaches the answer themselves.
 
 The project shows how AI can benefit society when it is used as a tutor that builds thinking, not as an answer machine.
 
@@ -31,7 +31,7 @@ Example:
 
 ## Logo
 
-The Verve AI logo is two V letters that turn into code brackets: the left V rotates into `<`, the right V into `>`. The logo in the site header plays the "Slide and turn" animation when the page loads: the two V's slide in, turn into `<>`, and then "verve AI" appears (about 2.9 seconds). The finished logo then holds for 3.5 seconds and the animation plays again, on a loop. People who turn off motion in their device settings see the finished logo, with no animation. The 404 page shows the finished logo, and the `<>` mark on its own appears next to the hero quote and in the chat header (it replaced the old robot drawings). The hero section has no logo. Colours are the "Sky and aqua" palette, set in `verve-logo.css`; the wordmark uses the Sora font. The site is dark, so it uses the light-on-dark logo colours.
+The Evolve AI logo is two V letters that turn into code brackets: the left V rotates into `<`, the right V into `>`. The logo in the site header plays the "Slide and turn" animation when the page loads: the two V's slide in, turn into `<>`, and then "evolve AI" appears (about 2.9 seconds). The finished logo then holds for 3.5 seconds and the animation plays again, on a loop. People who turn off motion in their device settings see the finished logo, with no animation. The 404 page shows the finished logo, and the `<>` mark on its own appears next to the hero quote and in the chat header (it replaced the old robot drawings). The hero section has no logo. Colours are the "Sky and aqua" palette, set in `evolve-logo.css`; the wordmark uses the Sora font. The site is dark, so it uses the light-on-dark logo colours.
 
 ## Architecture
 
@@ -56,7 +56,7 @@ Anthropic Messages API (the fast model)
 | Path | What it is |
 |---|---|
 | `index.html`, `style.css` | The page and its styles |
-| `verve-logo.css` | The Verve AI logo: brand colours, the static navbar logo and the animated hero logo |
+| `evolve-logo.css` | The Evolve AI logo: brand colours, the static navbar logo and the animated hero logo |
 | `script.js` | Chat UI: talks to the Worker, falls back to the scripted tutor |
 | `tutor.js` | Scripted fallback tutor (pure functions, unit tested) |
 | `config.js` | `WORKER_URL`, the Worker's address |
