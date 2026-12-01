@@ -16,5 +16,6 @@ jobs:
         with:
           # Node 26 runs every test file when `node --test` is given a directory.
           node-version: 26
-      # No API key needed: the Worker tests use a mocked model.
+      # No API key needed: the Worker tests run the Anthropic SDK against a mocked API.
+      - run: npm ci
       - run: node --test tests/

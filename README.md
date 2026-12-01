@@ -37,19 +37,21 @@ The Evolve AI logo is two V letters that turn into code brackets: the left V rot
 
 ```
 Browser (static site on GitHub Pages)
-   │  POST {messages}
+   │  POST /chat {messages, audience}
    ▼
-Cloudflare Worker (free *.workers.dev address, holds the API key as a secret)
-   │  1. gate call  → {"allow": true|false}   (fails closed on bad output)
-   │  2. tutor call → only if allowed: {"check", "verdict", "reply"}
-   │     (only "reply" is sent back; "Correct!" needs verdict = correct)
+Cloudflare Worker "evolve-ai-chat" (holds the API key as a secret)
+   │  0. checks: origin, 20 a minute per IP, size and shape, daily limits (Durable Object)
+   │  1. router: the fast model → {"route", "complexity"}   (bad output → safe default)
+   │  2. answer: simple → the fast model, complex → the advanced model, streamed
    ▼
-Anthropic Messages API (the fast model)
+Anthropic Messages API (official SDK, @anthropic-ai/sdk)
+   │
+   └─► back to the browser as Server-Sent Events: meta, delta…, done {rules} or error {reason}
 ```
 
 - **GitHub Pages** hosts the site: plain HTML, CSS and JavaScript, no build step. Pages is static and can't keep secrets, so the site never holds the API key.
-- **The Cloudflare Worker** (`worker/`) holds the key and calls the AI model. The "think first" rule is enforced in code: a small classifier call decides whether the student has explained their thinking. If not, the Worker returns a refusal **without calling the tutor model at all**. Malformed classifier output counts as "not allowed".
-- **Fallback:** if the Worker URL is empty, unreachable, errors, or takes more than 15 seconds, the browser switches to a built-in scripted tutor (`tutor.js`) with 9 practice problems. After an outage it tries the AI again on the first message sent a minute or more later. In practice mode a line under the chat says so; in AI mode that line is hidden.
+- **The Cloudflare Worker** (`worker/`) holds the key and calls the AI model through the official Anthropic SDK. A short router call on the fast model sorts each message into concept, homework, code, clarify or off-topic, and simple or complex. Complex requests are answered by the advanced model, everything else by the fast model. The answer streams back as it is written. The model ends each reply with a "Rules used" line; the Worker removes it from the text and sends the rule ids separately, so the page can show them as chips.
+- **Request and response contract:** `POST /chat` with `{"messages": [{"role": "user"|"assistant", "content": "…"}], "audience": "scientist"|"student"|"engineer"|"educator"|"other"}`. The reply is a `text/event-stream`: `meta {model, route}`, then `delta {text}` events, then `done {rules, stop_reason, truncated}` or `error {reason, message, partial}`. Problems found before streaming come back as JSON with a status: 400 (bad request), 403 (origin), 404 (path), 413 (too large), 429 (`reason` "minute", "daily" or "site_daily"), 503 (not configured, or limits unavailable).
 
 ### Files
 
@@ -64,8 +66,11 @@ Anthropic Messages API (the fast model)
 | `script.js` | Chat UI: talks to the Worker, falls back to the scripted tutor |
 | `tutor.js` | Scripted fallback tutor (pure functions, unit tested) |
 | `config.js` | `WORKER_URL`, the Worker's address |
-| `worker/chat.js` | The Worker's logic: gate, tutor, CORS, validation, rate limiting (unit tested) |
-| `worker/index.js`, `worker/wrangler.toml` | The Worker's entry point (default export only: the runtime rejects other exports there) and its config |
+| `worker/chat.js` | The Worker's logic: checks, router, answer streaming, the rules line, limits (unit tested) |
+| `worker/usage.js` | The daily usage counter (a Durable Object, one per UTC day) |
+| `worker/index.js`, `worker/wrangler.toml` | The Worker's entry point (exports only the handler and the Durable Object class) and its config |
+| `package.json`, `package-lock.json` | The one dependency, the Anthropic SDK (pinned), used by the Worker and its tests |
+| `scripts/live-check.mjs` | Scripted conversations against a running Worker, with a report (costs a little; never in CI) |
 | `tests/` | Unit tests (`node --test tests/`) |
 | `404.html`, `.nojekyll` | GitHub Pages support files (the 404 page keeps its styles, including the logo, inline) |
 | `assets/`, `site.webmanifest` | Logo files, app icons, the share image (`og-image.png`) and the web app manifest |
@@ -73,13 +78,15 @@ Anthropic Messages API (the fast model)
 ### Safety and cost controls in the Worker
 
 - The API key is a Cloudflare secret (`ANTHROPIC_API_KEY`). It is not in this repo, the browser, or the logs.
-- CORS only allows `https://aibestpractices.github.io` (plus `http://localhost:*` when `ALLOW_LOCALHOST=true` is set in `worker/.dev.vars` for local testing). CORS stops other *websites* from using the Worker in a browser, but it is not a password: a script can send any `Origin` header. The rate limit and your Anthropic spend limit are what cap the cost.
-- Each student message is capped at 1,000 characters. The gate reads the last 20 messages (so the student's earlier reasoning stays visible); the tutor reads the last 10. The tutor's output is capped at 500 tokens, and a reply cut off by the cap ends at its last full sentence. Earlier tutor replies sent back as history are truncated, never rejected.
-- Rate limit: 20 requests per minute per IP. Each request must pass two limiters: an exact in-memory count (within one Worker instance) and Cloudflare's rate limiting binding (`RATE_LIMITER` in `wrangler.toml`, which spans instances but is approximate). A browser tab is held to about 20 (measured: 20–22); a script opening a new connection per request can get more through, so the spend limit stays the hard cap.
-- Each model request has a 14-second deadline (both calls together), so the Worker stops paying once the browser has given up.
-- Oversized (over 64 KB) or malformed requests get a clean JSON error.
-- If the model call fails, the Worker returns a 502 with a short reason and a plain message: `timeout` (took too long), `unreachable`, `busy` (Anthropic overloaded or rate-limited), `setup` (for example a missing or wrong key) or `upstream` (any other error). It never includes the key or the model API's own error details.
-- Worker logs are kept in the Cloudflare dashboard (`[observability]` in `wrangler.toml`). The Worker's own log lines contain only error status codes, never chat messages or keys; Cloudflare also records basic request details for each call (time, status, duration).
+- CORS only allows `https://aibestpractices.github.io` (plus `http://localhost:*` when `ALLOW_LOCALHOST=true` is set in `worker/.dev.vars` for local testing). CORS stops other *websites* from using the Worker in a browser, but it is not a password: a script can send any `Origin` header. The rate and daily limits and your Anthropic spend limit are what cap the cost.
+- Each user message is capped at 2,000 characters and a request at 40 messages and 96 KB. The answer model reads the last 12 messages, the router the last 6. Earlier replies sent back as history are truncated, never rejected.
+- Output caps: 2,000 tokens for the fast model answers and 8,000 for the advanced model (its thinking counts toward this). A reply cut off by the cap is marked as cut off.
+- Per-minute limit: 20 requests per IP. Each request must pass an exact in-memory count (within one Worker instance) and Cloudflare's rate limiting binding (`RATE_LIMITER`, which spans instances but is approximate).
+- Daily limits: 40 AI answers per IP and 1,500 for the whole site per UTC day (`DAILY_LIMIT_PER_IP`, `DAILY_LIMIT_TOTAL` in `wrangler.toml`), counted in a SQLite-backed Durable Object, one per day. It stores a SHA-256 hash of the IP and the date, never the raw IP, and deletes its counts two days later. If the counter can't be reached, the Worker refuses to call the model (it fails closed).
+- Deadlines: 8 seconds for the router, 90 seconds for the whole answer. If the browser disconnects (for example the Stop button), the Worker stops the model call.
+- Refusals: if the model declines, the page gets an `error` event with reason `refused`. the advanced model requests use server-side fallback (`fallbacks: "default"`), which retries some declines on another model; the fast model has none.
+- Model failures become an `error` event with a short reason (`timeout`, `unreachable`, `busy`, `setup`, `upstream`) and a plain message. The Worker never sends the API's own error details or the key.
+- No chat logs. The Worker's own log lines hold only an error status and reason, never messages, IPs or keys. Cloudflare also records basic request details for each call (time, status, duration) in the dashboard (`[observability]` in `wrangler.toml`).
 
 ### Safety in the page
 

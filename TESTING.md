@@ -475,3 +475,47 @@ Found and fixed during these checks:
 - on phones the theme toggle overlapped the wordmark, so it moved to the footer on narrow screens;
 - the nav links squashed together at 360 px;
 - the light README logo and share image were rendered in dark colours because the render followed this computer's dark mode.
+
+## 17. New chatbot server (2026-12-01, branch `feat/best-practices-site`, not deployed)
+
+The Worker was rewritten as the Evolve AI coach. It is a new Worker named `evolve-ai-chat`, so the old `think-first-ai` Worker keeps serving the live site. The new Worker:
+- routes each message with the fast model, then answers with the fast model (simple) or the advanced model (complex);
+- streams the reply as Server-Sent Events;
+- strips the "Rules used" line and sends the rule ids separately;
+- adds daily limits in a SQLite Durable Object, on top of the per-minute limit.
+
+It uses the official Anthropic SDK (`@anthropic-ai/sdk` 1.15.0, the repository's first dependency). CI now runs `npm ci` before the tests.
+
+API details were checked against Anthropic's current API reference before writing:
+- the advanced model rejects `thinking: {type: "disabled"}`, so it runs adaptive thinking with an explicit effort (low; medium for code);
+- the fast model accepts `disabled` at low effort and has no server-side fallback;
+- the advanced model takes `fallbacks: "default"` under the `server-side-fallback-2026-07-01` beta;
+- API version `2026-10-21` rejects `temperature`, so none is sent.
+
+Cloudflare details were checked against Cloudflare's docs:
+- Durable Objects run on the Workers Free plan with SQLite storage;
+- the `exports` block declares the class;
+- the rate-limit binding's period must be 10 or 60 seconds;
+- `deleteAll()` also deletes the alarm from compatibility date 2026-02-24.
+
+**Unit tests: 155 of 155 pass.** `tests/worker.test.js` was rewritten for the new contract and now has 49 tests (39 before). Its old tests checked the think-first gate and tutor, which no longer exist. The CORS, validation, history-trimming and rate-limit tests were kept and adapted. They now drive the real SDK against a mocked API and check:
+- **Requests sent:** the router's model, structured output and thinking setting; fast model and advanced model request parameters, including the fallback beta header and no `temperature`.
+- **Streaming:** the event order; removal of the rules line, including when split across chunks, and with lines that merely start like it.
+- **Failures and limits:** refusals; truncation; API errors mapped to reasons without leaking details, the key or the message text into logs; deadlines; the per-minute, per-IP-daily and site-daily limits; daily limits failing closed; the Durable Object getting a hashed key, not the IP.
+- **Prompt and config:** the system prompt names the 11 rules exactly as the homepage does; the entry module's exports; `wrangler.toml`.
+
+**Bundle check:** `npx wrangler@4 deploy --dry-run` (Wrangler 4.169.1) built the Worker (1,174.66 KiB, 200.53 KiB gzipped) and listed the bindings `USAGE` (Durable Object), `RATE_LIMITER` (20 requests/60s) and the three variables. Nothing was deployed.
+
+**Local runtime check** (`wrangler dev --local`, in a scratch copy with a fake API key and a daily limit of 3, so the real key in `worker/.dev.vars` was not used):
+
+| Request | Result |
+|---|---|
+| Preflight from `http://localhost:8080` | 204 |
+| POST from `https://evil.example` | 403 |
+| Chat requests 1–3 (fake key) | 200 `text/event-stream`, one `error` event with reason `setup` (the real API refused the fake key) |
+| Chat request 4 | 429, reason `daily` |
+| POST to `/` | 404 |
+
+Worker log lines were only `chat failed 401 setup`. No answers from the real model were tested: that needs the real key and costs money. Run `node scripts/live-check.mjs` against `wrangler dev` with the real key before deploying (section 19 will record it).
+
+Not verified: whether streaming a long the advanced model answer through the SDK stays within the Workers Free plan's 10 ms CPU limit per request. If the dashboard shows "exceeded CPU" errors after deploying, the Workers Paid plan raises that limit.
