@@ -598,3 +598,32 @@ No course names were found. The GitHub repository's About text still describes t
 **Unit tests: 176 of 176 pass.**
 - Three new tests in `tests/site.test.js`: the docs exist and are linked from the README; the README has no angle-bracket fill-ins and covers deploy, rollback, renaming, cost and license; old names are gone from the README and guides.
 - The placeholder and old-name check now also covers the README, both guides and `LICENSE`.
+
+## 20. Final checks before merge (2026-12-01, branch `feat/best-practices-site`)
+
+All run on the final code of the branch.
+
+| Check | Result |
+|---|---|
+| Unit tests (`node --test tests/`, Node 26.13.1) | 176 of 176 pass (116 at the start of this work) |
+| Homepage in Chromium, Firefox, WebKit (Playwright; phone, tablet and desktop widths; light and dark; anchors, nav highlight, checklist, theme, `#chat`, no-JavaScript) | 107 of 107 pass |
+| Chat page in Chromium, Firefox, WebKit against a mock Worker (streaming, rule chips, safe rendering, Stop, Retry, Copy in Chromium, Clear, limits, unreachable AI, practice mode, no-JavaScript) | 170 of 170 pass |
+| Header at 320, 360, 390 and 768 px (Chromium, WebKit) | No overlap, all four links fit, no sideways scroll |
+| Secrets in tracked files (`git grep` for API keys) | None; `worker/.dev.vars` is gitignored |
+| `npm audit --omit=dev` | 0 vulnerabilities |
+| Worker bundle (`wrangler deploy --dry-run`) and local runtime smoke test | See section 17 |
+| External links on the pages and the rules file (curl, following redirects) | All 200, with three exceptions below |
+| Live site | Unchanged: still the version on `main` (nothing merged or deployed) |
+
+The three link exceptions:
+- The PNAS DOI returns 403 to automated requests; it opens in a browser.
+- The UNESCO guidance page timed out twice for curl, though it loaded for the source check earlier the same day.
+- The site's links to `LICENSE` and `docs/SOURCES_AUDIT.md` on GitHub return 404 until this branch is merged into `main`.
+
+**Not checked:**
+- Real Safari and real phones: the checks used Playwright's WebKit engine and phone-sized viewports.
+- Answers from the real models, and the deployed Worker. Neither the real key nor a deployment was used.
+- Whether long streamed answers stay within the Workers Free plan's 10 ms CPU limit.
+- Copy in Firefox and WebKit.
+
+Before merging, run `node scripts/live-check.mjs` against `wrangler dev` with the real key and read the replies. Then follow README "Deploy". README "Roll back" has the rollback steps.
