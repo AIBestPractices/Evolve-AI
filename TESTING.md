@@ -627,3 +627,19 @@ The three link exceptions:
 - Copy in Firefox and WebKit.
 
 Before merging, run `node scripts/live-check.mjs` against `wrangler dev` with the real key and read the replies. Then follow README "Deploy". README "Roll back" has the rollback steps.
+
+## 21. Worker deployed (2026-12-01)
+
+`npx wrangler deploy` (Wrangler 4.169.1) deployed `evolve-ai-chat` to `https://evolve-ai-chat.salhemamalik29.workers.dev`. That matches `config.js` and the `chat.html` Content-Security-Policy. The deploy created the `UsageCounter` Durable Object and reported a startup time of 4 ms. `ANTHROPIC_API_KEY` was set with `wrangler secret put`.
+
+**Checks on the deployed Worker:**
+
+| Request | Result |
+|---|---|
+| Preflight from `https://aibestpractices.github.io` | 204 |
+| POST from `https://evil.example` | 403 |
+| Chat before the key was set | 503, reason `setup` ("not configured") |
+| "What is version control, in two sentences?" (student) | Routed `fast` / `concept`; streamed in 15 pieces; `done` with rules R3, R11; the rules line was removed from the text |
+| A qPCR fold-change function with a pytest test (scientist) | Routed `advanced` / `code`; 4,717 characters with headings Assumptions, Code, Test, How to verify, Risks in order; no claim to have run code; `done` with rules R2, R3, R4, R5, R10; no rules-line leak |
+
+The second request confirms that the real API accepts the advanced model settings (adaptive thinking, effort, and `fallbacks: "default"` with the beta header). `scripts/live-check.mjs` was not run in full.
