@@ -440,3 +440,7 @@ What changed: the wordmark reads "evolve AI" in the header and on the 404 page; 
 **Unit tests:** 116 of 116 pass (the logo tests now check for the Evolve AI name, `evolve-` classes and the `/Evolve-AI/` share image).
 
 **Rendering check** (headless Chromium): the header logo at rest (reduced motion) shows `<>` then "evolve AI" lined up with the nav links at 1280px; while animating, the V's still slide in and turn; the 404 page shows the logo and "Back to Evolve AI".
+
+## 15. Best-practices site: baseline (2026-12-01, branch `feat/best-practices-site`)
+
+Before the rebuild into an AI best-practices site, `node --test tests/` on Node 26.13.1: **116 tests, 116 pass, 0 fail** (17 suites; `tests/tutor.test.js`, `tests/worker.test.js`, `tests/logo.test.js`). Later sections record which tests changed and why.
