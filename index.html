@@ -3,160 +3,746 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Only this site's own scripts and styles, Google Fonts, and the Worker (localhost:8787 for local testing). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://think-first-ai.salhemamalik29.workers.dev http://localhost:8787; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <title>Verve AI: an AI tutor that builds thinking</title>
-  <meta name="description" content="Verve AI is a science and math tutor chatbot that asks students to explain their thinking before it helps. A demonstration of AI as a tutor, not an answer machine.">
-  <meta name="theme-color" content="#0B0B0C">
-  <meta name="color-scheme" content="dark">
-  <!-- Relative paths: the site is served from the repo folder (/Verve-AI/), not the domain root. -->
+  <!-- Only this site's own scripts and styles, and Google Fonts. The chat page has its own policy. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Evolve AI: best practices for AI-assisted research code</title>
+  <meta name="description" content="Evolve AI teaches scientists, programmers, researchers and students to use AI for research coding effectively and safely: 11 rules, guidelines, risks and checked sources.">
+  <meta name="theme-color" content="#F6F5FF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E0C1D" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <!-- Relative paths: the site is served from the repo folder (/Evolve-AI/), not the domain root. -->
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <meta property="og:site_name" content="Verve AI">
-  <meta property="og:title" content="Verve AI">
-  <meta property="og:image" content="https://aibestpractices.github.io/Verve-AI/assets/og-image.png">
+  <meta property="og:site_name" content="Evolve AI">
+  <meta property="og:title" content="Evolve AI: best practices for AI-assisted research code">
+  <meta property="og:description" content="Use AI for research coding effectively and safely. Rules, guidelines, risks and checked sources.">
+  <meta property="og:image" content="https://aibestpractices.github.io/Evolve-AI/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Verve AI logo">
+  <meta property="og:image:alt" content="Evolve AI logo">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://aibestpractices.github.io/Verve-AI/assets/og-image.png">
+  <meta name="twitter:image" content="https://aibestpractices.github.io/Evolve-AI/assets/og-image.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,500;1,400;1,500&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="verve-logo.css">
-  <script type="module" src="script.js"></script>
+  <link rel="stylesheet" href="evolve-logo.css">
+  <script src="theme.js"></script>
+  <script type="module" src="site.js"></script>
 </head>
-<body>
-  <a class="skip-link" href="#chat">Skip to the chatbot</a>
+<body data-page="home">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="ambient" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <!-- Header logo: plays the "Slide and turn" animation on load, then replays it after a 3.5s
-           hold, on a loop (verve-logo.css). At rest, and with reduced motion, it is the finished logo. -->
-      <a class="verve-logo verve-logo--anim verve-on-dark" href="#top" aria-label="Verve AI home">
-        <svg class="verve-logo__mark" viewBox="-140 -80 280 160" aria-hidden="true" focusable="false">
-          <circle class="verve-ring" cx="0" cy="0" r="110"/>
-          <g class="verve-mark">
-            <g class="verve-l"><path class="verve-v" d="M-65 -52 L0 52 L65 -52"/></g>
-            <g class="verve-r"><path class="verve-v" d="M-65 -52 L0 52 L65 -52"/></g>
+      <!-- Header logo: plays the "Slide and turn" animation, then holds for 3.5s, on a loop (evolve-logo.css).
+           At rest, and with reduced motion, it is the finished logo. -->
+      <a class="evolve-logo evolve-logo--anim" href="index.html" aria-label="Evolve AI home" aria-current="page">
+        <svg class="evolve-logo__mark" viewBox="-140 -80 280 160" aria-hidden="true" focusable="false">
+          <circle class="evolve-ring" cx="0" cy="0" r="110"/>
+          <g class="evolve-mark">
+            <g class="evolve-l"><path class="evolve-v" d="M-65 -52 L0 52 L65 -52"/></g>
+            <g class="evolve-r"><path class="evolve-v" d="M-65 -52 L0 52 L65 -52"/></g>
           </g>
         </svg>
-        <span class="verve-logo__word" aria-hidden="true">verve<span class="verve-logo__ai">AI</span></span>
+        <span class="evolve-logo__word" aria-hidden="true">evolve<span class="evolve-logo__ai">AI</span></span>
       </a>
-      <nav aria-label="Main">
+      <nav class="site-nav" aria-label="Main">
         <ul class="nav-list">
-          <li><a href="#chat">Try it</a></li>
-          <li><a href="#how">How it works</a></li>
-          <li><a href="#why">Why it matters</a></li>
+          <li><a href="#rules" data-section="rules" class="c-indigo">Rules</a></li>
+          <li><a href="#guidelines" data-section="guidelines" class="c-teal">Guidelines</a></li>
+          <li><a href="#risks" data-section="risks" class="c-coral">Risks</a></li>
+          <li><a href="#sources" data-section="sources" class="c-sky">Sources</a></li>
         </ul>
       </nav>
+      <div class="header-tools">
+        <button type="button" class="theme-toggle" id="theme-toggle" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+        </button>
+      </div>
+      <a class="btn btn-primary header-cta" href="chat.html">See the rules in action</a>
     </div>
   </header>
 
-  <main id="top">
-    <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <h1 id="hero-title">Explain your thinking first. Then the robot helps.</h1>
-        <p class="lede">A science and math tutor that won't just hand over the answer. Tell it how you'd approach the problem, and it guides you the rest of the way.</p>
-        <a class="btn btn-primary" href="#chat" id="cta">Try the chatbot</a>
-        <figure class="hero-quote">
-          <svg class="hero-mark verve-on-dark" viewBox="-140 -80 280 160" aria-hidden="true" focusable="false">
-            <path class="verve-v verve-v--lt" d="M-22 -65 L-126 0 L-22 65"/>
-            <path class="verve-v verve-v--gt" d="M22 -65 L126 0 L22 65"/>
-          </svg>
-          <blockquote>
-            <p>&ldquo;Before I answer: what's your approach?&rdquo;</p>
-          </blockquote>
-        </figure>
-      </div>
-
-      <div class="hero-chat">
-        <section class="chat-card" id="chat" aria-labelledby="chat-title" tabindex="-1">
-          <header class="chat-head">
-            <svg class="chat-icon verve-on-dark" viewBox="-140 -80 280 160" aria-hidden="true" focusable="false">
-              <path class="verve-v verve-v--lt" d="M-22 -65 L-126 0 L-22 65"/>
-              <path class="verve-v verve-v--gt" d="M22 -65 L126 0 L22 65"/>
-            </svg>
-            <h2 id="chat-title">Think-First Robot</h2>
-            <span class="rule-chip">
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
-                <rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
-                <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/>
-              </svg>
-              Think-first rule: ON
-            </span>
-          </header>
-
-          <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation with the Think-First Robot">
-            <!-- Shown only when the chatbot can't start (JavaScript off, or a very old browser). script.js removes it. -->
-            <p class="msg msg-error" id="no-script">The chatbot needs JavaScript and a current browser (Chrome, Edge, Firefox or Safari from the last few years). Please turn on JavaScript or update your browser, then reload this page.</p>
-          </div>
-
-          <div class="guides">
-            <p class="guides-label" id="guides-label">Stuck? Try a guiding prompt:</p>
-            <div class="guide-row" role="group" aria-labelledby="guides-label">
-              <button type="button" class="pill" data-guide="What do I already know?">What do I already know?</button>
-              <button type="button" class="pill" data-guide="Can I try a smaller example?">Can I try a smaller example?</button>
-              <button type="button" class="pill" data-guide="What would a picture of this look like?">What would a picture of this look like?</button>
+  <main id="main">
+    <!-- ===== 1. Hero ===== -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <h1 id="hero-title">Teaching scientists, programmers, researchers and students to use AI for research coding, effectively and safely.</h1>
+            <div class="principle">
+              <strong>The easier code is to produce, the more rigor matters.</strong>
+              <span>Even simple research software benefits from software engineering best practices.</span>
+            </div>
+            <div class="actions">
+              <a class="btn btn-primary" href="chat.html">See the rules in action</a>
+              <a class="btn btn-secondary" href="#rules">Read the rules</a>
             </div>
           </div>
+          <figure class="loop-fig">
+            <figcaption class="loop-title">The working loop behind the rules</figcaption>
+            <ol class="loop">
+              <li class="c-indigo"><b>Plan</b><span>Inputs, outputs, how you will check</span></li>
+              <li class="c-teal"><b>Test</b><span>Small cases with known answers</span></li>
+              <li class="c-violet"><b>One small step</b><span>One prompt, one change</span></li>
+              <li class="c-coral"><b>Run and check</b><span>Yourself, on real data</span></li>
+              <li class="c-sky"><b>Commit</b><span>Save it, then repeat</span></li>
+            </ol>
+          </figure>
+        </div>
 
-          <form class="chat-form" id="chat-form" autocomplete="off">
-            <label for="chat-input" class="sr-only">Your message</label>
-            <input id="chat-input" name="message" type="text" maxlength="1000" placeholder="Explain your thinking first…" required>
-            <button type="submit" class="btn btn-primary btn-send" id="send-btn">Send</button>
-          </form>
-        </section>
-        <p class="status-line" id="status-line" role="status" hidden></p>
+        <nav class="toc" aria-labelledby="toc-title">
+          <h2 id="toc-title">On this page</h2>
+          <ol>
+            <li><a href="#paths">Start here</a></li>
+            <li><a href="#best-practices">Why best practices</a></li>
+            <li><a href="#rules">The 11 rules</a></li>
+            <li><a href="#guidelines">Guidelines</a></li>
+            <li><a href="#risks">Risks</a></li>
+            <li><a href="#adopt">Adopt it</a></li>
+            <li><a href="#sources">Sources</a></li>
+          </ol>
+        </nav>
       </div>
     </section>
 
-    <section class="how wrap" id="how" aria-labelledby="how-title" tabindex="-1">
-      <h2 id="how-title" class="section-title">How it works</h2>
-      <ol class="steps">
-        <li class="step">
-          <span class="step-num" aria-hidden="true">01</span>
-          <h3>Ask a question</h3>
-          <p>Type any science or math question into the box.</p>
-        </li>
-        <li class="step">
-          <span class="step-num" aria-hidden="true">02</span>
-          <h3>Explain your thinking</h3>
-          <p>Say what you think and how you'd start. Until you do, the answer stays locked.</p>
-        </li>
-        <li class="step">
-          <span class="step-num" aria-hidden="true">03</span>
-          <h3>Get guided</h3>
-          <p>On the right track? You get an example to work through. Stuck? You get a hint instead of the answer.</p>
-        </li>
-      </ol>
+    <!-- ===== 2. Audience paths ===== -->
+    <section class="section s-paths" id="paths" aria-labelledby="paths-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Start here</p>
+          <h2 id="paths-title">Pick your path</h2>
+          <p>Three small steps for each kind of reader. Each path ends in the AI coach, set up for you.</p>
+        </div>
+        <div class="grid grid-4">
+          <article class="card path c-indigo">
+            <div class="path-icon" aria-hidden="true">Sc</div>
+            <h3>Scientist</h3>
+            <p class="muted small">PhD students, postdocs and faculty who write research code with AI.</p>
+            <ol>
+              <li>Read rules <a href="#R1">R1</a> to <a href="#R5">R5</a>: plan, own the output, small steps, tests, checks.</li>
+              <li>Put your project under <a href="#R3">version control</a> before your next AI session.</li>
+              <li>Ask the coach to help you plan your next script.</li>
+            </ol>
+            <a class="btn btn-secondary" href="chat.html?audience=scientist">Open the coach as a scientist</a>
+          </article>
+          <article class="card path c-teal">
+            <div class="path-icon" aria-hidden="true">St</div>
+            <h3>Student</h3>
+            <p class="muted small">Learning to code, or learning a field that uses code.</p>
+            <ol>
+              <li>Read <a href="#R11">R11</a>: use AI to learn, not only to delegate.</li>
+              <li>Ask for an explanation before you ask for code.</li>
+              <li>Try the coach: for homework it gives hints first.</li>
+            </ol>
+            <a class="btn btn-secondary" href="chat.html?audience=student">Open the coach as a student</a>
+          </article>
+          <article class="card path c-violet">
+            <div class="path-icon" aria-hidden="true">Pe</div>
+            <h3>Programmer or engineer</h3>
+            <p class="muted small">You know software practice and build tools others use.</p>
+            <ol>
+              <li>Read the <a href="#tier-shared">shared software</a> guidelines.</li>
+              <li>Check the risks: <a href="#risk-packages">fake packages</a> and <a href="#risk-injection">prompt injection</a>.</li>
+              <li>Give your AI coding tool the <a href="#adopt">rules file</a>.</li>
+            </ol>
+            <a class="btn btn-secondary" href="chat.html?audience=engineer">Open the coach as an engineer</a>
+          </article>
+          <article class="card path c-coral">
+            <div class="path-icon" aria-hidden="true">Ed</div>
+            <h3>Educator or other</h3>
+            <p class="muted small">Teaching, supervising, or curious about AI in research.</p>
+            <ol>
+              <li>Read <a href="#best-practices">why best practices matter</a>.</li>
+              <li>Use the <a href="#adopt">checklist</a> with your group or class.</li>
+              <li>Ask the coach how to explain a rule to beginners.</li>
+            </ol>
+            <a class="btn btn-secondary" href="chat.html?audience=educator">Open the coach as an educator</a>
+          </article>
+        </div>
+      </div>
     </section>
 
-    <section class="why wrap" id="why" aria-labelledby="why-title" tabindex="-1">
-      <h2 id="why-title" class="section-title">Why this is a good way to use AI</h2>
-      <p class="section-sub">AI can help people learn, as long as it supports their thinking instead of replacing it.</p>
-      <div class="cards">
-        <article class="card">
-          <h3>A tutor, not an answer machine</h3>
-          <p>The robot only responds once you've shared your reasoning, so the work of thinking stays with you.</p>
-        </article>
-        <article class="card">
-          <h3>Hints before answers</h3>
-          <p>Guiding prompts help you find the next step yourself, so a mistake turns into learning instead of a dead end.</p>
-        </article>
-        <article class="card">
-          <h3>Understanding you keep</h3>
-          <p>Explaining your approach shows what you know and what's missing, and it makes the idea easier to remember.</p>
-        </article>
-        <article class="card">
-          <h3>Check it, don't just trust it</h3>
-          <p>The robot gives a small example you can verify yourself. Good AI use means checking answers instead of accepting them blindly.</p>
-        </article>
+    <!-- ===== 3. AI best practices for software development ===== -->
+    <section class="section s-bp" id="best-practices" aria-labelledby="bp-title">
+      <div class="wrap">
+        <span id="how"></span>
+        <div class="section-head">
+          <p class="kicker">Why best practices</p>
+          <h2 id="bp-title">AI best practices for software development</h2>
+          <p>AI tools change who can write research software. They do not change what makes software trustworthy.</p>
+        </div>
+        <div class="grid-2">
+          <article class="card c-teal">
+            <h3>The opportunity</h3>
+            <p>AI tools sharply lower the barrier for scientists to create software. Analyses that needed a programmer can now start in an afternoon. That can enable research that was previously out of reach, and let more labs build production-grade software that their communities use.</p>
+            <p>Use is already widespread among technology professionals: in the 2025 DORA survey of nearly 5,000 of them, 90% reported using AI at work. <a class="tag" href="#S6">S6</a></p>
+          </article>
+          <article class="card c-coral" id="why">
+            <h3>The risk</h3>
+            <p>AI is an amplifier. It magnifies the strengths and the weaknesses of the people using it. DORA's 2025 report puts it this way:</p>
+            <blockquote><p>"AI's primary role in software development is that of an amplifier."</p><cite>DORA 2025 <a class="tag" href="#S6">S6</a></cite></blockquote>
+            <p>Without software engineering practices, AI multiplies risk. It is a powerful but unreliable collaborator. It needs careful supervision to avoid hidden security holes and <dfn>technical debt</dfn> (shortcuts that make code harder to fix later), especially in complex software.</p>
+          </article>
+        </div>
+
+        <div class="grid-2 gap-top">
+          <article class="card c-violet">
+            <h3>What "vibe coding" means</h3>
+            <p><dfn>Vibe coding</dfn> means describing what you want in plain language and accepting the code an AI writes, often without reading all of it. It is a fast way to explore an idea.</p>
+            <p>It is not enough for results you will publish, share or base decisions on. For those, add the checks in the rules: a plan, tests, review, and records of what you did.</p>
+          </article>
+          <article class="card c-indigo">
+            <h3>What can go wrong, in research terms</h3>
+            <div class="scenario"><strong>Your analysis script runs without errors and returns the wrong number.</strong> Nothing crashed, so nothing looked wrong.</div>
+            <p class="small muted">Illustrative examples of how that happens: a join silently drops samples whose IDs differ in letter case; a unit conversion is applied twice; missing values are treated as zero. Rules <a href="#R4">R4</a> and <a href="#R5">R5</a> are there to catch these.</p>
+            <p class="small">People can also feel safer than they are. In one study, participants who used an AI assistant wrote less secure code and were more likely to believe it was secure. <a class="tag" href="#S8">S8</a></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 4. Rules ===== -->
+    <section class="section s-rules" id="rules" aria-labelledby="rules-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Rules</p>
+          <h2 id="rules-title">The 11 rules</h2>
+          <p>Each rule gives the reason, what to do, a research example and its sources. The rules are our summary of the sources. Where a rule or action goes beyond them, it is marked <span class="tag tag-own">Our advice</span>. Open a rule for the details.</p>
+        </div>
+
+        <div class="stack">
+          <details class="item" id="R1">
+            <summary><span class="item-id">R1</span><span><span class="item-title">Plan before prompting.</span><span class="item-sum">Know the problem, the inputs and outputs, and how you will check the answer, before the AI writes code.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <h4>Why</h4>
+              <p>An AI will write plausible code for whatever you describe, including the wrong problem. Bridgeford and colleagues advise gathering domain knowledge before implementation, separating problem framing from coding, and thinking through a potential solution before asking the AI to code.</p>
+              <h4>Do this</h4>
+              <ul>
+                <li>Write down, in plain words: the input, the output, and how you will know the output is right.</li>
+                <li>List the scientific decisions that are yours to make, such as which statistical test to use.</li>
+                <li>Give the plan to the AI and ask it to point out gaps or questions before it writes any code.</li>
+              </ul>
+              <h4>Research example (illustrative)</h4>
+              <div class="example"><p>Instead of "write a script to analyse my qPCR data", start with: input is a CSV of Ct values per well; output is fold change per gene by the ΔΔCt method with GAPDH as reference; check: the control sample should come out at a fold change of about 1.</p></div>
+              <div class="tag-row"><span class="label">Sources</span><a class="tag" href="#S4">S4</a></div>
+            </div>
+          </details>
+
+          <details class="item" id="R2">
+            <summary><span class="item-id">R2</span><span><span class="item-title">You are responsible for AI output.</span><span class="item-sum">If you keep it, you own it: in your code, your figures and your papers.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <h4>Why</h4>
+              <p>The European Commission's living guidelines say researchers "remain ultimately responsible for scientific output", and that "AI systems are neither authors nor co-authors nor owners". UNESCO's Recommendation on the Ethics of AI says AI systems should not "displace ultimate human responsibility and accountability".</p>
+              <h4>Do this</h4>
+              <ul>
+                <li>Read every line you keep. If you can't explain a function, ask the AI to explain it, or replace it with something simpler you understand.</li>
+                <li>Never put a result into a paper, report or decision from code you have not checked (<a href="#R5">R5</a>).</li>
+              </ul>
+              <h4>Research example (illustrative)</h4>
+              <div class="example"><p>A reviewer asks why 14 samples were dropped. "The AI did it" is not an answer. Your code should say which rule dropped them, and you should know why the rule is right.</p></div>
+              <div class="tag-row"><span class="label">Sources</span><a class="tag" href="#S1">S1</a><a class="tag" href="#S3">S3</a></div>
+            </div>
+          </details>
+
+          <details class="item" id="R3">
+            <summary><span class="item-id">R3</span><span><span class="item-title">Use small steps and version control.</span><span class="item-sum">One change at a time, saved as you go, so you can always see what changed and go back.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <p><dfn>Version control</dfn> is a tool, most often Git, that saves a snapshot of your files each time you <dfn>commit</dfn>, so you can see exactly what changed and return to any earlier version.</p>
+              <h4>Why</h4>
+              <p>"Use a version control system" is one of Wilson and colleagues' good-enough practices for anyone new to research computing. Bridgeford and colleagues advise refining code incrementally with focused objectives, and knowing when to restart. DORA found that AI adoption goes with faster delivery but continues to have a negative relationship with delivery stability: fast, large changes break things.</p>
+              <h4>Do this</h4>
+              <ul>
+                <li>Commit before each AI session and after each step that works.</li>
+                <li>Ask for one change per prompt, then check it before the next.</li>
+                <li>When the AI goes in circles, go back to the last good commit and restart with a clearer prompt.</li>
+              </ul>
+              <h4>Research example (illustrative)</h4>
+              <div class="example"><p>The AI "tidied up" your plotting code and the figures now differ slightly. With a commit from an hour ago, <code>git diff</code> shows exactly which lines changed.</p></div>
+              <div class="tag-row"><span class="label">Sources</span><a class="tag" href="#S4">S4</a><a class="tag" href="#S5">S5</a><a class="tag" href="#S6">S6</a></div>
+            </div>
+          </details>
+
+          <details class="item" id="R4">
+            <summary><span class="item-id">R4</span><span><span class="item-title">Write tests first. AI must not weaken them.</span><span class="item-sum">A test checks the number, not just that the code runs.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <p>A <dfn>unit test</dfn> is a small piece of code that runs one part of your program on an input where you already know the right answer, and fails loudly if the answer is wrong.</p>
+              <h4>Why</h4>
+              <p>Bridgeford and colleagues recommend test-driven development with AI: frame what the code must do as tests, and use AI to help plan tests and find edge cases. Tests are how you catch a script that runs and returns the wrong number.</p>
+              <h4>Do this</h4>
+              <ul>
+                <li>Before the main code, write tests with tiny inputs you can check by hand. The AI can draft them; you check every expected value.</li>
+                <li>Include edge cases: empty input, missing values, zeros, wrong units.</li>
+                <li><span class="tag tag-own">Our advice</span> Tell the AI it may not change or delete tests to make them pass, and read every change to a test file yourself.</li>
+              </ul>
+              <h4>Research example (illustrative)</h4>
+              <div class="example"><pre><code>def test_normalise_simple():
+    assert normalise([2, 4]) == pytest.approx([1/3, 2/3])
+
+def test_normalise_sums_to_one():
+    assert sum(normalise([5, 1, 4])) == pytest.approx(1)
+
+def test_normalise_empty_raises():
+    with pytest.raises(ValueError):
+        normalise([])</code></pre></div>
+              <div class="tag-row"><span class="label">Sources</span><a class="tag" href="#S4">S4</a></div>
+            </div>
+          </details>
+
+          <details class="item" id="R5">
+            <summary><span class="item-id">R5</span><span><span class="item-title">Run and verify results yourself.</span><span class="item-sum">"It works" from an AI is a claim, not a check.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <h4>Why</h4>
+              <p>Bridgeford and colleagues: "Be skeptical about AI's claims of success." In Perry and colleagues' study, people using an AI assistant wrote less secure code and were more likely to believe it was secure. A chat assistant can say code works without having run it.</p>
+              <h4>Do this</h4>
+              <ul>
+                <li>Run the code yourself, on data where you know roughly what to expect.</li>
+                <li>Compare with an independent check: a hand calculation, a published value, or another tool.</li>
+                <li>Count rows and check units after every step that filters, joins or converts data.</li>
+              </ul>
+              <h4>Research example (illustrative)</h4>
+              <div class="example"><p>Your merged table has 412 rows; your sample sheet has 468. A join dropped 56 samples whose IDs were written in a different letter case. Counting rows before and after the join catches it in seconds.</p></div>
+              <div class="tag-row"><span class="label">Sources</span><a class="tag" href="#S4">S4</a><a class="tag" href="#S8">S8</a></div>
+            </div>
+          </details>
+
+          <details class="item" id="R6">
+            <summary><span class="item-id">R6</span><span><span class="item-title">Check that packages and citations exist.</span><span class="item-sum">AI can invent package names and references that look real.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <p>A <dfn>package</dfn> (or <dfn>dependency</dfn>) is code written by others that your program installs and uses, for example from PyPI for Python or CRAN for R.</p>
+              <h4>Why</h4>
+              <p>Spracklen and colleagues tested 16 code-generating models on 576,000 code samples and found hallucinated (made-up) packages in at least 5.2% of cases on average for commercial models and 21.7% for open-source models. An attacker can publish a real, malicious package under a made-up name. NIST calls the wider problem "confabulation": "confidently stated but erroneous or false content". The EU guidelines name hallucinations among the limits researchers must check for.</p>
+              <h4>Do this</h4>
+              <ul>
+                <li>Before installing, look the package up on the official index: does it exist, who maintains it, how long has it been there?</li>
+                <li>Pin versions (record the exact version you installed) so the same code installs the same packages later.</li>
+                <li>Open every reference an AI gives you, and confirm the source says what the AI claims.</li>
+              </ul>
+              <h4>Research example (illustrative)</h4>
+              <div class="example"><p>The AI suggests installing a package you have never heard of for reading your instrument's files. You search the official index: it was uploaded last week, has one release and no documentation. Don't install it; ask the AI for a well-known alternative and check that too.</p></div>
+              <div class="tag-row"><span class="label">Sources</span><a class="tag" href="#S9">S9</a><a class="tag" href="#S10">S10</a><a class="tag" href="#S3">S3</a></div>
+            </div>
+          </details>
+
+          <details class="item" id="R7">
+            <summary><span class="item-id">R7</span><span><span class="item-title">Check code security. Give the least access.</span><span class="item-sum">AI code can contain security holes, and AI tools should reach only what they need.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <p><dfn>Least access</dfn> (or least privilege) means giving a program or AI tool only the files, permissions and keys it needs for the task, and nothing more.</p>
+              <h4>Why</h4>
+              <p>OWASP's 2026 Top 10 for LLM applications lists prompt injection first and excessive agency (an AI system allowed to do too much) third. Studies of earlier tools found security problems in AI-written code: in 2021 tests, about 40% of 1,689 Copilot programs written for security-relevant scenarios were vulnerable <a class="tag" href="#S7">S7</a>. NIST's Secure Software Development Framework collects practices for building software securely <a class="tag" href="#S11">S11</a>.</p>
+              <h4>Do this</h4>
+              <ul>
+                <li>Never paste passwords, API keys or tokens into prompts or code. Keep them in environment variables or a secrets store.</li>
+                <li>Run AI coding agents inside the project folder, not your home directory, and read commands before you approve them.</li>
+                <li>For code that handles user input, networks or shared servers, run a security scanner and ask a colleague to review it.</li>
+              </ul>
+              <h4>Research example (illustrative)</h4>
+              <div class="example"><p>An agent working in your home directory can also reach your cluster credentials and other projects' data. Give it a copy of the one repository it needs.</p></div>
+              <div class="tag-row"><span class="label">Sources</span><a class="tag" href="#S12">S12</a><a class="tag" href="#S7">S7</a><a class="tag" href="#S11">S11</a></div>
+            </div>
+          </details>
+
+          <details class="item" id="R8">
+            <summary><span class="item-id">R8</span><span><span class="item-title">Protect private data.</span><span class="item-sum">What you paste into an AI tool may leave your control.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <h4>Why</h4>
+              <p>The EU guidelines ask researchers to protect "unpublished or sensitive work … by taking care not to upload it into an external AI system unless there are assurances" it will not be reused, and not to give third parties' personal data to external AI systems without consent. UNESCO warns that, without rules, users' data privacy is left unprotected. OWASP lists sensitive information disclosure second in its 2026 Top 10.</p>
+              <h4>Do this</h4>
+              <ul>
+                <li>Check your institution's policy and the tool's data settings before you share anything.</li>
+                <li>Share the structure, not the data: column names and a few invented rows.</li>
+                <li>Never paste patient, participant or other personal data into a general AI tool.</li>
+              </ul>
+              <h4>Research example (illustrative)</h4>
+              <div class="example"><p>To get help parsing a clinical spreadsheet, share the column headers and three made-up rows with the same format. The AI needs the shape of the data, not the people in it.</p></div>
+              <div class="tag-row"><span class="label">Sources</span><a class="tag" href="#S2">S2</a><a class="tag" href="#S3">S3</a><a class="tag" href="#S12">S12</a></div>
+            </div>
+          </details>
+
+          <details class="item" id="R9">
+            <summary><span class="item-id">R9</span><span><span class="item-title">Keep a human in charge of decisions.</span><span class="item-sum">Methods, thresholds and conclusions are scientific choices. Make them yourself.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <p><span class="tag tag-own">Our advice</span> This rule is our own, built on the sources below.</p>
+              <h4>Why</h4>
+              <p>The EU guidelines ask researchers using AI agents to set check points "to ensure that critical decisions (for example methodological) are validated by the researchers", and say using agents "may never be considered a delegation of control or responsibility". UNESCO's Recommendation includes human oversight and determination among its principles.</p>
+              <h4>Do this</h4>
+              <ul>
+                <li>Decide statistical tests, thresholds and exclusion criteria yourself, and write down why.</li>
+                <li>When an agent runs a multi-step task, stop it at check points and review before it continues.</li>
+              </ul>
+              <h4>Research example (illustrative)</h4>
+              <div class="example"><p>The AI removes "outliers" more than 3 standard deviations from the mean. That is a methods decision with consequences for your result. Decide it, justify it and report it.</p></div>
+              <div class="tag-row"><span class="label">Sources</span><a class="tag" href="#S1">S1</a><a class="tag" href="#S3">S3</a></div>
+            </div>
+          </details>
+
+          <details class="item" id="R10">
+            <summary><span class="item-id">R10</span><span><span class="item-title">Disclose AI use. Keep it reproducible.</span><span class="item-sum">Say what the AI did and how you checked it, so others can trust and rerun your work.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <p><dfn>Reproducible</dfn> means someone else, or you in a year, can rerun your code on the same data and get the same results.</p>
+              <h4>Why</h4>
+              <p>The EU guidelines ask researchers to disclose AI tools "used substantially", describe what they did and how outputs were checked, and to consider keeping "prompts, logs, model versions, parameters" where needed to reproduce or audit the work. The FAIR principles for research software ask that software be findable, accessible, interoperable and reusable. Wilson and colleagues give simple practices for organising and sharing code.</p>
+              <h4>Do this</h4>
+              <ul>
+                <li>In your methods section or README, name the AI tool and version, what it did, and how you verified it.</li>
+                <li>Keep the prompts that shaped key code, next to the commit.</li>
+                <li>Record exact package versions (a requirements or lock file). For shared code add a README, a license and a citation file.</li>
+              </ul>
+              <h4>Research example (illustrative)</h4>
+              <div class="example"><p>"Parts of the data-cleaning code were drafted with an AI coding assistant. The authors reviewed every line, and checked outputs against hand calculations (tests in <code>tests/</code>)." Name the tool and its version in your own statement.</p></div>
+              <div class="tag-row"><span class="label">Sources</span><a class="tag" href="#S3">S3</a><a class="tag" href="#S5">S5</a><a class="tag" href="#S13">S13</a></div>
+            </div>
+          </details>
+
+          <details class="item" id="R11">
+            <summary><span class="item-id">R11</span><span><span class="item-title">Use AI to learn, not only to delegate.</span><span class="item-sum">How you use AI affects what you can still do without it.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <h4>Why</h4>
+              <p>In a randomized trial with 52 mostly junior software engineers learning a new Python library, the group with AI help scored lower on a follow-up quiz; those who asked conceptual questions or asked for explanations kept more than those who handed the work to the AI <a class="tag" href="#S14">S14</a>. In a field experiment with nearly a thousand high-school maths students, a plain chatbot raised practice grades by 48%, but when it was taken away those students did 17% worse on the exam than students who never had it; a tutor version with learning safeguards largely avoided that harm <a class="tag" href="#S15">S15</a>. The EU guidelines ask researchers to keep learning how to use AI tools well <a class="tag" href="#S3">S3</a>.</p>
+              <h4>Do this</h4>
+              <ul>
+                <li>Ask "explain" before "write". Ask why, not only what.</li>
+                <li>Write the key part yourself, then ask the AI to review it.</li>
+                <li>After the AI fixes a bug, make sure you can say what was wrong.</li>
+              </ul>
+              <h4>Research example (illustrative)</h4>
+              <div class="example"><p>Instead of "fix this error", ask "what does this error mean, and where should I look?" You fix it, and next time you won't need to ask.</p></div>
+              <div class="tag-row"><span class="label">Sources</span><a class="tag" href="#S3">S3</a><a class="tag" href="#S14">S14</a><a class="tag" href="#S15">S15</a></div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 5. Guidelines ===== -->
+    <section class="section s-guidelines" id="guidelines" aria-labelledby="guidelines-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Guidelines</p>
+          <h2 id="guidelines-title">How much rigor, when</h2>
+          <p>Match the practice to the stakes. Each level adds to the one before. <span class="tag tag-own">Our advice</span>, drawing on the rules and their sources.</p>
+        </div>
+
+        <div class="tiers">
+          <article class="card tier c-sky" id="tier-explore">
+            <p class="adds">Level 1</p>
+            <h3>Explore</h3>
+            <p class="muted small">Trying an idea, just for you. Nothing leaves your laptop.</p>
+            <ul>
+              <li>Use version control from the first file (<a href="#R3">R3</a>).</li>
+              <li>No sensitive or personal data (<a href="#R8">R8</a>).</li>
+              <li>Mark results as unverified, in the file name or a comment, until they are checked.</li>
+            </ul>
+          </article>
+          <article class="card tier c-teal" id="tier-research">
+            <p class="adds">Level 2, adds to level 1</p>
+            <h3>Research</h3>
+            <p class="muted small">Results you will publish, present or base decisions on.</p>
+            <ul>
+              <li>A written plan (<a href="#R1">R1</a>).</li>
+              <li>Tests with known answers (<a href="#R4">R4</a>).</li>
+              <li>Review every line you keep (<a href="#R2">R2</a>, <a href="#R5">R5</a>).</li>
+              <li>Fixed package versions (<a href="#R6">R6</a>, <a href="#R10">R10</a>).</li>
+              <li>Disclose AI use (<a href="#R10">R10</a>).</li>
+            </ul>
+          </article>
+          <article class="card tier c-indigo" id="tier-shared">
+            <p class="adds">Level 3, adds to level 2</p>
+            <h3>Shared software</h3>
+            <p class="muted small">Tools, packages or pipelines other people install and use.</p>
+            <ul>
+              <li>Code review by another person before merging.</li>
+              <li>Automated tests that run on every change (<dfn>continuous integration</dfn>).</li>
+              <li>Security checks and least access (<a href="#R7">R7</a>).</li>
+              <li>Documentation: how to install, run and cite it.</li>
+              <li>A license, so others know how they may use it.</li>
+            </ul>
+          </article>
+        </div>
+
+        <h3 class="sub">The workflow, step by step</h3>
+        <ol class="flow">
+          <li class="c-indigo"><b>Plan</b><span>Inputs, outputs, checks (R1)</span></li>
+          <li class="c-sky"><b>Commit</b><span>A clean starting point (R3)</span></li>
+          <li class="c-teal"><b>Test</b><span>Known answers first (R4)</span></li>
+          <li class="c-violet"><b>Prompt</b><span>One small step</span></li>
+          <li class="c-coral"><b>Run and check</b><span>Yourself, on real data (R5)</span></li>
+          <li class="c-indigo"><b>Review</b><span>Read the diff (R2, R6, R7)</span></li>
+          <li class="c-teal"><b>Commit and record</b><span>What changed, prompts, versions (R10)</span></li>
+        </ol>
+
+        <h3 class="sub" id="prompts">A weak prompt and a strong one</h3>
+        <div class="prompt-compare">
+          <div class="prompt-card weak">
+            <p class="verdict">Weak</p>
+            <pre><code>Write a Python script to analyse my qPCR data.</code></pre>
+            <p class="small muted">No inputs, no method, no checks. The AI has to guess, and it will guess confidently.</p>
+          </div>
+          <div class="prompt-card strong">
+            <p class="verdict">Strong</p>
+            <pre><code>I have a CSV with columns sample_id, condition, ct_target,
+ct_gapdh (96 rows from one qPCR plate). Write a Python
+function that computes fold change with the ΔΔCt method,
+using "control" as the reference condition.
+
+Use only pandas. First list your assumptions and ask me
+about anything unclear. Then write pytest tests using a
+4-row example I can check by hand. Do not change the tests
+later to make them pass.</code></pre>
+            <p class="small muted">States the data, the method, the limits, and how the answer will be checked.</p>
+          </div>
+        </div>
+
+        <h3 class="sub">Tips by reader</h3>
+        <div class="grid grid-4">
+          <div class="card c-indigo"><h4>Scientists</h4><p class="small">Your field knowledge is the part the AI lacks. Put it in the plan: units, expected ranges, known controls.</p></div>
+          <div class="card c-teal"><h4>Students</h4><p class="small">Ask for hints and explanations first. If you could not rewrite it without the AI, you have not learned it yet.</p></div>
+          <div class="card c-violet"><h4>Programmers and engineers</h4><p class="small">Keep your normal review standards for AI code. Watch for new dependencies and changes to tests in every diff.</p></div>
+          <div class="card c-coral"><h4>Educators</h4><p class="small">Grade the process too: the plan, the tests and the disclosure. Let students practise without AI as well as with it.</p></div>
+        </div>
+
+        <h3 class="sub">Prompt templates</h3>
+        <p class="muted">Four worked prompts, one for each stage, using the qPCR example. Swap in your own data and method.</p>
+        <div class="grid-2">
+          <div><h4>Plan first</h4><pre><code>Before writing any code: I want fold change per gene from a
+qPCR CSV (columns sample_id, condition, ct_target, ct_gapdh),
+by the ΔΔCt method with "control" as reference. I will check
+that the control samples come out near 1. List your
+assumptions, the steps you would take, and any questions.
+Don't write code yet.</code></pre></div>
+          <div><h4>Tests first</h4><pre><code>Write pytest tests for fold_change() using a 4-row table whose
+answer can be checked by hand, plus edge cases: an empty
+table, a missing Ct value, and no control samples. Show each
+expected value and how you worked it out.</code></pre></div>
+          <div><h4>Review</h4><pre><code>Review this code for errors, unclear names, unhandled edge
+cases, security problems and unnecessary dependencies.
+Don't rewrite it. List the problems with line numbers.</code></pre></div>
+          <div><h4>Explain</h4><pre><code>Explain what this function does, line by line, in plain
+language, and what it returns when a sample has no ct_gapdh
+value. Point out anything you are not sure about.</code></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 6. Risks ===== -->
+    <section class="section s-risks" id="risks" aria-labelledby="risks-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Risks</p>
+          <h2 id="risks-title">Nine risks, and what the evidence says</h2>
+          <p>Each risk gives the evidence, its limits, newer updates, and the rules that address it. Studies of AI tools age quickly, so check the year.</p>
+        </div>
+        <div class="stack">
+          <details class="item" id="risk-insecure">
+            <summary><span class="item-id">1</span><span><span class="item-title">Insecure code</span><span class="item-sum">AI-written code can contain security holes that look like normal code.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <h4>Evidence</h4><p>About 40% of 1,689 programs Copilot wrote for 89 security-relevant scenarios were vulnerable <a class="tag" href="#S7">S7</a>. In a user study, people with an AI assistant wrote significantly less secure code than those without <a class="tag" href="#S8">S8</a>.</p>
+              <h4>Limits</h4><p>Both studies used 2021–2022 tools and focused on security-sensitive tasks. They do not give a rate for today's tools.</p>
+              <h4>Newer</h4><p>OWASP's 2026 Top 10 for LLM applications still includes improper output handling (LLM10:2026) <a class="tag" href="#S12">S12</a>.</p>
+              <div class="tag-row"><span class="label">Rules</span><a class="tag tag-rule" href="#R7">R7</a><a class="tag tag-rule" href="#R5">R5</a></div>
+            </div>
+          </details>
+          <details class="item" id="risk-confidence">
+            <summary><span class="item-id">2</span><span><span class="item-title">False confidence</span><span class="item-sum">AI help can make people more sure of their work than they should be.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <h4>Evidence</h4><p>Participants with an AI assistant were more likely to believe they wrote secure code, while writing less secure code. Those who trusted the AI less had fewer vulnerabilities <a class="tag" href="#S8">S8</a>. NIST lists automation bias and over-reliance as a generative AI risk <a class="tag" href="#S10">S10</a>.</p>
+              <h4>Limits</h4><p>One user study, with a 2022 model.</p>
+              <div class="tag-row"><span class="label">Rules</span><a class="tag tag-rule" href="#R5">R5</a><a class="tag tag-rule" href="#R2">R2</a></div>
+            </div>
+          </details>
+          <details class="item" id="risk-packages">
+            <summary><span class="item-id">3</span><span><span class="item-title">Fake packages</span><span class="item-sum">Models suggest packages that don't exist, and attackers can register those names.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <h4>Evidence</h4><p>Across 16 models and 576,000 code samples, at least 5.2% (commercial models) and 21.7% (open-source models) of suggested packages were hallucinated on average; the study found 205,474 unique made-up package names <a class="tag" href="#S9">S9</a>.</p>
+              <h4>Limits</h4><p>Rates differ by model and language, and the authors report that some mitigations reduce them.</p>
+              <div class="tag-row"><span class="label">Rules</span><a class="tag tag-rule" href="#R6">R6</a></div>
+            </div>
+          </details>
+          <details class="item" id="risk-injection">
+            <summary><span class="item-id">4</span><span><span class="item-title">Prompt injection</span><span class="item-sum">Hidden instructions in text the AI reads can make it do something you didn't ask.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <p><dfn>Prompt injection</dfn> is text, hidden in a web page, document, data file or code comment, that an AI reads and treats as an instruction.</p>
+              <h4>Evidence</h4><p>Prompt injection is first in OWASP's 2026 Top 10 for LLM applications <a class="tag" href="#S12">S12</a>. The European Commission's 2026 update of its research guidelines warns about "hidden prompts", instructions for AI systems hidden from human oversight <a class="tag" href="#S3">S3</a>.</p>
+              <h4>Limits</h4><p>The risk grows with what the AI is allowed to do: reading files, running commands, sending data.</p>
+              <div class="tag-row"><span class="label">Rules</span><a class="tag tag-rule" href="#R7">R7</a><a class="tag tag-rule" href="#R8">R8</a></div>
+            </div>
+          </details>
+          <details class="item" id="risk-leaks">
+            <summary><span class="item-id">5</span><span><span class="item-title">Data leaks</span><span class="item-sum">Data you paste in may be stored, reused or exposed.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <h4>Evidence</h4><p>The EU guidelines note that uploaded input "could be used for other purposes, such as the training of AI models" <a class="tag" href="#S3">S3</a>. NIST lists data privacy among the 12 generative AI risks <a class="tag" href="#S10">S10</a>, and OWASP lists sensitive information disclosure second <a class="tag" href="#S12">S12</a>. UNESCO calls for protecting users' data privacy <a class="tag" href="#S2">S2</a>.</p>
+              <h4>Limits</h4><p>What happens to your data depends on the tool, its settings and your institution's contract. Check them.</p>
+              <div class="tag-row"><span class="label">Rules</span><a class="tag tag-rule" href="#R8">R8</a></div>
+            </div>
+          </details>
+          <details class="item" id="risk-habits">
+            <summary><span class="item-id">6</span><span><span class="item-title">Bad habits</span><span class="item-sum">When code comes easily, it is tempting to skip tests, reviews and version control.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <h4>Evidence</h4><p>DORA's 2025 report describes AI as an amplifier of what is already there, and finds AI adoption still has a negative relationship with software delivery stability <a class="tag" href="#S6">S6</a>. Wilson and colleagues recommend basic practices, such as version control, for everyone new to research computing <a class="tag" href="#S5">S5</a>.</p>
+              <h4>Limits</h4><p>DORA's findings are survey correlations among technology professionals, not researchers.</p>
+              <div class="tag-row"><span class="label">Rules</span><a class="tag tag-rule" href="#R3">R3</a><a class="tag tag-rule" href="#R4">R4</a></div>
+            </div>
+          </details>
+          <details class="item" id="risk-speed">
+            <summary><span class="item-id">7</span><span><span class="item-title">False speed</span><span class="item-sum">Feeling faster and being faster are not the same. Measure.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <h4>Evidence</h4><p>In METR's early-2025 study, 16 experienced open-source developers took 19% longer on 246 real issues when AI tools were allowed. They had expected a 24% speedup, and afterwards still believed AI had sped them up by 20% <a class="tag" href="#S16">S16</a>.</p>
+              <h4>Limits and newer update</h4><p>METR now marks those results as out of date. Its February 2026 update reports a larger follow-up whose results it calls "an unreliable signal", and says developers are likely faster with current tools, but with only very weak evidence of how much <a class="tag" href="#S16">S16</a>. The lasting lesson is about perception: check time saved, don't assume it.</p>
+              <div class="tag-row"><span class="label">Rules</span><a class="tag tag-rule" href="#R5">R5</a><a class="tag tag-rule" href="#R3">R3</a></div>
+            </div>
+          </details>
+          <details class="item" id="risk-learning">
+            <summary><span class="item-id">8</span><span><span class="item-title">Weaker learning</span><span class="item-sum">Handing work to AI can mean learning less from doing it.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <h4>Evidence</h4><p>Developers learning a new library with AI help scored lower on a follow-up quiz; those who asked for explanations kept more <a class="tag" href="#S14">S14</a>. High-school students who practised with a plain chatbot did 17% worse on the exam once it was removed; safeguards largely prevented this <a class="tag" href="#S15">S15</a>.</p>
+              <h4>Limits</h4><p>The first study had 52 people and measured understanding shortly after the task. Its authors work at Anthropic, which makes the models behind this site's chatbot, and the paper was revised in November 2026 to correct numerical issues, so we give no percentage for it. The second study was in high-school mathematics.</p>
+              <div class="tag-row"><span class="label">Rules</span><a class="tag tag-rule" href="#R11">R11</a></div>
+            </div>
+          </details>
+          <details class="item" id="risk-facts">
+            <summary><span class="item-id">9</span><span><span class="item-title">Made-up facts</span><span class="item-sum">AI can state false facts, numbers and references with full confidence.</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+            <div class="item-body">
+              <h4>Evidence</h4><p>NIST names this risk "confabulation": "the production of confidently stated but erroneous or false content" <a class="tag" href="#S10">S10</a>. The EU guidelines ask researchers to stay aware of hallucinations and inaccuracies and to verify AI contributions <a class="tag" href="#S3">S3</a>.</p>
+              <h4>Limits</h4><p>How often it happens varies by tool and task; neither source gives a single rate.</p>
+              <div class="tag-row"><span class="label">Rules</span><a class="tag tag-rule" href="#R6">R6</a><a class="tag tag-rule" href="#R2">R2</a></div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 7. Adopt it ===== -->
+    <section class="section s-adopt" id="adopt" aria-labelledby="adopt-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Adopt it</p>
+          <h2 id="adopt-title">Adopt it today</h2>
+          <p>Two small first steps: a checklist to run before you <dfn>merge</dfn> (add your changes to the main version of the code), and a rules file for your AI coding tool.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card c-teal">
+            <h3>Pre-merge checklist</h3>
+            <p class="small muted">Ticks are saved in this browser only, never sent anywhere.</p>
+            <p class="progress" id="checklist-progress" aria-live="polite"></p>
+            <ul class="checklist">
+              <li><label><input type="checkbox" data-key="plan"><span>I can state what this code should do and how I checked it. <a class="tag tag-rule" href="#R1">R1</a></span></label></li>
+              <li><label><input type="checkbox" data-key="read"><span>I have read every line I am keeping, and I can explain it. <a class="tag tag-rule" href="#R2">R2</a></span></label></li>
+              <li><label><input type="checkbox" data-key="small"><span>The change is small and committed with a clear message. <a class="tag tag-rule" href="#R3">R3</a></span></label></li>
+              <li><label><input type="checkbox" data-key="tests"><span>Tests with known answers pass, and no test was weakened or deleted. <a class="tag tag-rule" href="#R4">R4</a></span></label></li>
+              <li><label><input type="checkbox" data-key="ran"><span>I ran it myself and checked the result against something independent. <a class="tag tag-rule" href="#R5">R5</a></span></label></li>
+              <li><label><input type="checkbox" data-key="deps"><span>Every new package exists, is maintained and is pinned. Every reference is real. <a class="tag tag-rule" href="#R6">R6</a></span></label></li>
+              <li><label><input type="checkbox" data-key="secrets"><span>No secrets in code or prompts; the AI tool had only the access it needed. <a class="tag tag-rule" href="#R7">R7</a></span></label></li>
+              <li><label><input type="checkbox" data-key="data"><span>No private or personal data was shared with an AI tool. <a class="tag tag-rule" href="#R8">R8</a></span></label></li>
+              <li><label><input type="checkbox" data-key="decisions"><span>Method decisions were made and recorded by a person. <a class="tag tag-rule" href="#R9">R9</a></span></label></li>
+              <li><label><input type="checkbox" data-key="disclose"><span>AI use, prompts and versions are recorded for the methods section or README. <a class="tag tag-rule" href="#R10">R10</a></span></label></li>
+            </ul>
+            <button type="button" class="btn btn-secondary" id="checklist-reset" hidden>Clear all ticks</button>
+          </div>
+          <div class="card c-violet">
+            <h3>A rules file for your AI coding tool</h3>
+            <p>Many AI coding tools read a project file of instructions before they start. This one turns the 11 rules into instructions for the AI: plan first, small steps, never weaken tests, flag unknown packages, no secrets, say what it has not verified.</p>
+            <p><a class="btn btn-primary" href="downloads/AI_CODING_RULES.md" download>Download AI_CODING_RULES.md</a></p>
+            <p class="small muted">Put it in your project's root folder and rename it to the file name your tool reads, for example <code>AGENTS.md</code> or <code>AGENTS.md</code>. Check your tool's documentation for the exact name. Edit it to fit your project.</p>
+            <h4>A few lines from the file</h4>
+            <pre><code>4. Tests first; never weaken them (R4). Write or update
+   tests with small inputs whose answers can be checked by
+   hand, plus edge cases. Never delete, skip or loosen a
+   test to make it pass.
+
+5. Don't claim what you didn't check (R5). Say exactly what
+   you ran and what you did not run.
+
+6. Packages and references must be real (R6). Don't add a
+   new dependency without asking. Never invent references,
+   DOIs or URLs.</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 8. Sources ===== -->
+    <section class="section s-sources" id="sources" aria-labelledby="sources-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Sources</p>
+          <h2 id="sources-title">Sources</h2>
+          <p>Every source was opened and every claim checked against it on 1 December 2026. The full record, with exact quotes and caveats, is in the <a href="https://github.com/AIBestPractices/Evolve-AI/blob/main/docs/SOURCES_AUDIT.md">sources audit</a>.</p>
+        </div>
+        <p class="notice"><strong>These organizations and authors do not endorse Evolve AI.</strong> We cite their published work. We do not speak for them, and we do not use their logos.</p>
+        <ol class="sources">
+          <li id="S1"><span class="sid">S1</span><span>UNESCO (2021). <a href="https://www.unesco.org/en/artificial-intelligence/recommendation-ethics">Recommendation on the Ethics of Artificial Intelligence</a>. Adopted by 193 member states, November 2021. <span class="used">Used in R2, R9.</span></span></li>
+          <li id="S2"><span class="sid">S2</span><span>Miao, F. and Holmes, W. (2023). <a href="https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research">Guidance for generative AI in education and research</a>. UNESCO. <span class="used">Used in R8; risk 5.</span></span></li>
+          <li id="S3"><span class="sid">S3</span><span>European Commission, ERA Forum (2026). <a href="https://research-and-innovation.ec.europa.eu/document/download/2b6cf7e5-36ac-41cb-aab5-0d32050143dc_en?filename=ec_rtd_ai-guidelines.pdf">Living guidelines on the responsible use of generative AI in research</a>, fourth version, October 2026. <span class="used">Used in R2, R6, R8, R9, R10, R11; risks 4, 5, 9.</span></span></li>
+          <li id="S4"><span class="sid">S4</span><span>Bridgeford, E. W., Campbell, I., Chen, Z., Lin, Z., Ritz, H., Vandekerckhove, J. and Poldrack, R. A. (2025). <a href="https://arxiv.org/abs/2510.22254">Ten Simple Rules for AI-Assisted Coding in Science</a>. arXiv:2510.22254. Listed as published in <a href="https://doi.org/10.1371/journal.pcbi.1014428">PLOS Computational Biology</a> (2026). <span class="used">Used in R1, R3, R4, R5.</span></span></li>
+          <li id="S5"><span class="sid">S5</span><span>Wilson, G., Bryan, J., Cranston, K., Kitzes, J., Nederbragt, L. and Teal, T. K. (2017). <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1005510">Good enough practices in scientific computing</a>. PLoS Computational Biology 13(6): e1005510. <span class="used">Used in R3, R10; risk 6.</span></span></li>
+          <li id="S6"><span class="sid">S6</span><span>DORA, Google Cloud (2025). <a href="https://research.google/pubs/dora-2025-state-of-ai-assisted-software-development-report/">2025 State of AI-assisted Software Development Report</a>. <span class="used">Used in R3; the opportunity and risk; risk 6.</span></span></li>
+          <li id="S7"><span class="sid">S7</span><span>Pearce, H., Ahmad, B., Tan, B., Dolan-Gavitt, B. and Karri, R. (2022). <a href="https://arxiv.org/abs/2108.09293">Asleep at the Keyboard? Assessing the Security of GitHub Copilot's Code Contributions</a>. IEEE Symposium on Security and Privacy. <span class="used">Used in R7; risk 1.</span></span></li>
+          <li id="S8"><span class="sid">S8</span><span>Perry, N., Srivastava, M., Kumar, D. and Boneh, D. (2023). <a href="https://arxiv.org/abs/2211.03622">Do Users Write More Insecure Code with AI Assistants?</a> ACM CCS '23. <span class="used">Used in R5; risks 1, 2.</span></span></li>
+          <li id="S9"><span class="sid">S9</span><span>Spracklen, J., Wijewickrama, R., Sakib, A. H. M. N., Maiti, A., Viswanath, B. and Jadliwala, M. (2025). <a href="https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen">We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating LLMs</a>. USENIX Security 2025. <span class="used">Used in R6; risk 3.</span></span></li>
+          <li id="S10"><span class="sid">S10</span><span>NIST (2024). <a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence">NIST AI 600-1: Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile</a>. <span class="used">Used in R6; risks 2, 5, 9.</span></span></li>
+          <li id="S11"><span class="sid">S11</span><span>Souppaya, M., Scarfone, K. and Dodson, D. (2022). <a href="https://csrc.nist.gov/pubs/sp/800/218/final">NIST SP 800-218: Secure Software Development Framework (SSDF) Version 1.1</a>. A draft Version 1.2 (<a href="https://csrc.nist.gov/pubs/sp/800/218/r1/ipd">SP 800-218 Rev. 1</a>) was released in December 2025. <span class="used">Used in R7.</span></span></li>
+          <li id="S12"><span class="sid">S12</span><span>OWASP GenAI Security Project (2026). <a href="https://genai.owasp.org/top-10-for-llm-applications-2026/">OWASP Top 10 for LLM Applications 2026</a>. August 2026. <span class="used">Used in R7, R8; risks 1, 4, 5.</span></span></li>
+          <li id="S13"><span class="sid">S13</span><span>Barker, M., Chue Hong, N. P., Katz, D. S. and others (2022). <a href="https://doi.org/10.1038/s41597-022-01710-x">Introducing the FAIR Principles for research software</a>. Scientific Data 9, 622. <span class="used">Used in R10.</span></span></li>
+          <li id="S14"><span class="sid">S14</span><span>Shen, J. H. and Tamkin, A. (2026). <a href="https://arxiv.org/abs/2601.20245">How AI Impacts Skill Formation</a>. arXiv:2601.20245. Summary: <a href="https://www.anthropic.com/research/AI-assistance-coding-skills">Anthropic research</a>. <span class="used">Used in R11; risk 8.</span></span></li>
+          <li id="S15"><span class="sid">S15</span><span>Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakcı, Ö. and Mariman, R. (2025). <a href="https://doi.org/10.1073/pnas.2422633122">Generative AI without guardrails can harm learning: Evidence from high school mathematics</a>. PNAS 122(26): e2422633122. <span class="used">Used in R11; risk 8.</span></span></li>
+          <li id="S16"><span class="sid">S16</span><span>METR (2025). <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity</a>, and METR (2026), <a href="https://metr.substack.com/p/2026-02-24-uplift-update">February 2026 update</a>. <span class="used">Used in risk 7.</span></span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== 9. Closing call to action. id="chat" keeps old links to the chatbot working. ===== -->
+    <section class="section s-chat" id="chat" aria-labelledby="closing-title">
+      <div class="wrap">
+        <div class="closing">
+          <p class="kicker">Rules in action</p>
+          <h2 id="closing-title">See the rules in action</h2>
+          <p>The AI coach answers questions about coding, science and AI. Ask it to plan a script, write a test, or explain an error. It shows which rules it used, and it never claims to have run your code.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="chat.html">Open the AI coach</a>
+            <a class="btn btn-secondary" href="#adopt">Get the checklist</a>
+          </div>
+        </div>
       </div>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="evolve-logo" href="index.html" aria-label="Evolve AI home">
+          <svg class="evolve-logo__mark" viewBox="-140 -80 280 160" aria-hidden="true" focusable="false">
+            <path class="evolve-v evolve-v--lt" d="M-22 -65 L-126 0 L-22 65"/>
+            <path class="evolve-v evolve-v--gt" d="M22 -65 L126 0 L22 65"/>
+          </svg>
+          <span class="evolve-logo__word" aria-hidden="true">evolve<span class="evolve-logo__ai">AI</span></span>
+        </a>
+        <p>Best practices for AI-assisted research code.</p>
+      </div>
+      <div>
+        <h2>Site</h2>
+        <ul>
+          <li><a href="index.html#sources">Sources</a></li>
+          <li><a href="chat.html">AI coach</a></li>
+          <li><a href="https://github.com/AIBestPractices/Evolve-AI">GitHub repository</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Feedback</h2>
+        <ul>
+          <li><a href="https://github.com/AIBestPractices/Evolve-AI/issues">Report a problem or suggest a change</a></li>
+        </ul>
+        <p>Last reviewed: <time datetime="2026-12-01">1 December 2026</time></p>
+      </div>
+      <div>
+        <h2>License</h2>
+        <p>Code: MIT. Written content: CC BY 4.0. See <a href="https://github.com/AIBestPractices/Evolve-AI/blob/main/LICENSE">LICENSE</a>.</p>
+        <p class="footer-theme"><button type="button" class="theme-toggle" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg><span class="toggle-text" aria-hidden="true">Dark mode</span></button></p>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

@@ -1,4 +1,4 @@
-# Verve AI: testing
+# Evolve AI: testing
 
 This file records what was tested, how, and the results. Dates are when the check was run.
 
@@ -430,3 +430,216 @@ The header logo now replays the "Slide and turn" animation on a loop: each 6.4 s
 **Unit tests:** 116 of 116 pass (the loop's four parts, the hold, and that only the header logo loops).
 
 **Browser check** (Chromium at 390, 768 and 1280; Firefox and WebKit at 390 and 1280): 95 of 95 checks pass. Stepping the loop: 0.6 s sliding (0°), 1.6 s turning (68°), 3.2 s finished (90°, wordmark in), 6.0 s still holding the finished logo, 7.0 s sliding in again (0°, wordmark hidden), 8.0 s turning (68°), 9.6 s finished again; no sideways scrolling at any of those moments.
+
+## 14. Renamed to Evolve AI (2026-12-01, branch `feat/evolve-ai-rename`)
+
+The name changed from Verve AI to Evolve AI. The repository was renamed from `Verve-AI` to `Evolve-AI`, so the site moved to `https://aibestpractices.github.io/Evolve-AI/` (repository: `https://github.com/AIBestPractices/Evolve-AI`). The `<>` mark, its colours and the header animation are unchanged; only the word changed. Sections 10 to 13 above are kept as they were written, so they still say Verve.
+
+What changed: the wordmark reads "evolve AI" in the header and on the 404 page; the page title, description, share tags, web app name, 404 text and logo link name say Evolve AI; the share image URL points to `/Evolve-AI/`; the logo stylesheet is now `evolve-logo.css` and its class names, colour tokens and keyframes use `evolve-` instead of `verve-`; the share image (`og-image.png`) and the README logos (`evolve-ai-logo.png`, `evolve-ai-logo-dark.png`, renamed from `verve-ai-logo*.png`) were redrawn with the new word, using the same lockup, Sora font and colours. The app icons and favicon show only the mark, so they did not change. The Worker needs no change: it allows the origin `https://aibestpractices.github.io`, which is the same after the rename.
+
+**Unit tests:** 116 of 116 pass (the logo tests now check for the Evolve AI name, `evolve-` classes and the `/Evolve-AI/` share image).
+
+**Rendering check** (headless Chromium): the header logo at rest (reduced motion) shows `<>` then "evolve AI" lined up with the nav links at 1280px; while animating, the V's still slide in and turn; the 404 page shows the logo and "Back to Evolve AI".
+
+## 15. Best-practices site: baseline (2026-12-01, branch `feat/best-practices-site`)
+
+Before the rebuild into an AI best-practices site, `node --test tests/` on Node 26.13.1: **116 tests, 116 pass, 0 fail** (17 suites; `tests/tutor.test.js`, `tests/worker.test.js`, `tests/logo.test.js`). Later sections record which tests changed and why.
+
+## 16. Homepage rebuild (2026-12-01, branch `feat/best-practices-site`)
+
+The homepage is now the best-practices site: hero with the mission and headline principle, four audience paths, why best practices matter, the 11 rules, guidelines in three levels, nine risks, the adopt-it checklist and rules file, 16 sources, and a closing link to the chat page. New look: ambient light and dark themes (indigo, violet, teal, sky, coral), logo option A (indigo `<`, teal `>`; periwinkle and mint on dark). The chatbot moved off the homepage; `chat.html` is built in a later phase, so until then that link returns the 404 page locally.
+
+**Unit tests: 145 of 145 pass** (116 before).
+- `tests/logo.test.js` was rewritten because the things it checked changed on purpose: the colour tokens (now option A), the header logo markup (no forced dark class, links to `index.html` with `aria-current="page"`), the unused hero animation variants (removed from `evolve-logo.css`), the robot-replacement marks in the hero and chat header (both gone with the chat), the page title and description, and the favicon and manifest colours. It still checks the same behaviours: logo markup and accessible name, the finished `<>` at rest, the 6.4 s loop, reduced motion, icon sizes, the ICO sizes, share tags and the brand name. It now also checks that "Verve" and "Think First" are gone from the pages.
+- New `tests/site.test.js` (33 tests; `tests/logo.test.js` now has 20, down from 24): the 11 rules in order with their titles, sections and exact source lists; our-advice labels; nine risks with evidence, limits and linked rules; 16 sources with https links, all cited and all in the audit file with matching links; the "do not endorse" notice; section order; old `#how`, `#why` and `#chat` targets; header links and button; hero text; audience links; every in-page link has a target; unique ids; footer links and review date; checklist keys; the rules file covers R1–R11; the Content-Security-Policy; no inline styles or scripts; every local file the page links to exists; no placeholders or the old username; no syntax older browsers can't parse in `site.js` and `theme.js`.
+
+**Browser checks** with Playwright 1.65.1 (Chromium 1255, Firefox 1572, WebKit 2388), against a local server that serves the site at `/Evolve-AI/` like GitHub Pages, with reduced motion on: **107 of 107 pass.** Chromium at 390, 768 and 1280 px wide, Firefox and WebKit at 390 and 1280, each in light and dark mode:
+- no sideways scrolling; the header button is visible and on screen;
+- opening `#R4` opens that rule and puts its heading within 40 px below the sticky header;
+- clicking a link to a closed risk opens it below the header;
+- the header highlights Guidelines while that section is being read;
+- no JavaScript errors or blocked content.
+
+Chromium only:
+- checklist ticks survive a reload, the progress line counts them, and "Clear all ticks" works;
+- the theme toggle switches and is remembered after a reload;
+- `#chat` goes to `chat.html`;
+- `#how` and `#why` land in the best-practices section;
+- every in-page link has a target.
+
+With JavaScript off (390 px), all 11 rules, 16 sources and the chat link are present, nothing scrolls sideways, and the theme toggle stays hidden. Separately, the header was measured at 320, 360, 390 and 768 px in Chromium and WebKit: the logo, button and links never overlap, and all four links fit without scrolling (below 340 px the header shows the `<>` mark without the word).
+
+Found and fixed during these checks:
+- the Content-Security-Policy blocked inline `style` attributes, so they became classes;
+- anchors landed about 80 px too low because `scroll-padding-top` and `scroll-margin-top` added up;
+- on phones the theme toggle overlapped the wordmark, so it moved to the footer on narrow screens;
+- the nav links squashed together at 360 px;
+- the light README logo and share image were rendered in dark colours because the render followed this computer's dark mode.
+
+## 17. New chatbot server (2026-12-01, branch `feat/best-practices-site`, not deployed)
+
+The Worker was rewritten as the Evolve AI coach. It is a new Worker named `evolve-ai-chat`, so the old `think-first-ai` Worker keeps serving the live site. The new Worker:
+- routes each message with the fast model, then answers with the fast model (simple) or the advanced model (complex);
+- streams the reply as Server-Sent Events;
+- strips the "Rules used" line and sends the rule ids separately;
+- adds daily limits in a SQLite Durable Object, on top of the per-minute limit.
+
+It uses the official Anthropic SDK (`@anthropic-ai/sdk` 1.15.0, the repository's first dependency). CI now runs `npm ci` before the tests.
+
+API details were checked against Anthropic's current API reference before writing:
+- the advanced model rejects `thinking: {type: "disabled"}`, so it runs adaptive thinking with an explicit effort (low; medium for code);
+- the fast model accepts `disabled` at low effort and has no server-side fallback;
+- the advanced model takes `fallbacks: "default"` under the `server-side-fallback-2026-07-01` beta;
+- API version `2026-10-21` rejects `temperature`, so none is sent.
+
+Cloudflare details were checked against Cloudflare's docs:
+- Durable Objects run on the Workers Free plan with SQLite storage;
+- the `exports` block declares the class;
+- the rate-limit binding's period must be 10 or 60 seconds;
+- `deleteAll()` also deletes the alarm from compatibility date 2026-02-24.
+
+**Unit tests: 155 of 155 pass.** `tests/worker.test.js` was rewritten for the new contract and now has 49 tests (39 before). Its old tests checked the think-first gate and tutor, which no longer exist. The CORS, validation, history-trimming and rate-limit tests were kept and adapted. They now drive the real SDK against a mocked API and check:
+- **Requests sent:** the router's model, structured output and thinking setting; fast model and advanced model request parameters, including the fallback beta header and no `temperature`.
+- **Streaming:** the event order; removal of the rules line, including when split across chunks, and with lines that merely start like it.
+- **Failures and limits:** refusals; truncation; API errors mapped to reasons without leaking details, the key or the message text into logs; deadlines; the per-minute, per-IP-daily and site-daily limits; daily limits failing closed; the Durable Object getting a hashed key, not the IP.
+- **Prompt and config:** the system prompt names the 11 rules exactly as the homepage does; the entry module's exports; `wrangler.toml`.
+
+**Bundle check:** `npx wrangler@4 deploy --dry-run` (Wrangler 4.169.1) built the Worker (1,174.66 KiB, 200.53 KiB gzipped) and listed the bindings `USAGE` (Durable Object), `RATE_LIMITER` (20 requests/60s) and the three variables. Nothing was deployed.
+
+**Local runtime check** (`wrangler dev --local`, in a scratch copy with a fake API key and a daily limit of 3, so the real key in `worker/.dev.vars` was not used):
+
+| Request | Result |
+|---|---|
+| Preflight from `http://localhost:8080` | 204 |
+| POST from `https://evil.example` | 403 |
+| Chat requests 1–3 (fake key) | 200 `text/event-stream`, one `error` event with reason `setup` (the real API refused the fake key) |
+| Chat request 4 | 429, reason `daily` |
+| POST to `/` | 404 |
+
+Worker log lines were only `chat failed 401 setup`. No answers from the real model were tested: that needs the real key and costs money. Run `node scripts/live-check.mjs` against `wrangler dev` with the real key before deploying, and record the result here.
+
+Not verified: whether streaming a long the advanced model answer through the SDK stays within the Workers Free plan's 10 ms CPU limit per request. If the dashboard shows "exceeded CPU" errors after deploying, the Workers Paid plan raises that limit.
+
+## 18. Chat page (2026-12-01, branch `feat/best-practices-site`)
+
+New `chat.html` ("Rules in action: the AI coach") with `chat-ui.js` (streaming client) and `render.js` (safe markdown). `script.js` was removed. The practice tutor's wording "think-first rule" became "explain-first rule". `config.js` now points at the new Worker (`evolve-ai-chat`), which is not deployed yet.
+
+**Unit tests: 173 of 173 pass.**
+- New `tests/chat.test.js` (18 tests):
+  - the renderer builds headings, lists and code blocks;
+  - an unclosed fence while streaming runs to the end;
+  - underscores in names survive;
+  - HTML, script and `javascript:` links in model output stay text, and no element outside a safe set is ever created;
+  - `render.js` and `chat-ui.js` contain no `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `eval` or `new Function`;
+  - the Server-Sent Events parser handles partial and malformed events;
+  - every limit and error status has a plain message;
+  - rule titles and audiences match the homepage and the Worker;
+  - `chat.html`'s Content-Security-Policy allows only itself and the Worker in `config.js`;
+  - the header, footer, warning, no-JavaScript note and message box are present, with no old names.
+- `tests/tutor.test.js`: the browser-syntax test now checks `chat-ui.js`, `render.js`, `site.js` and `theme.js` instead of the removed `script.js`, and the injection test expects "explain-first rule".
+- `tests/site.test.js` now also checks `chat.html` and the new scripts for placeholders and old names. The old username may appear only as the Cloudflare subdomain in the Worker's address.
+
+**Browser checks** with Playwright (Chromium, Firefox, WebKit) against the local site and a mock Worker that speaks the same streaming contract (`config.js` rewritten in the browser to point at it): **170 of 170 pass.**
+
+At 390 and 1280 px, light and dark:
+- no sideways scrolling;
+- `?audience=student` preselects Student;
+- the header button is marked as the current page;
+- the reply streams in, shows "R4" and "R5" chips linking to the rules and names the model;
+- the request carries the audience;
+- no JavaScript errors.
+
+Behaviour, in each engine:
+- code answers render as headings, a code block and lists;
+- hostile model output (`<script>`, `<img onerror>`, a `javascript:` link) shows as text and runs nothing;
+- Stop ends the answer and marks it incomplete;
+- a failed answer keeps the partial text, says what went wrong, and offers Retry and (for students) practice mode;
+- Retry resends the same question;
+- the daily limit gives a plain message with no Retry;
+- Clear needs a second click and starts a fresh history;
+- Shift+Enter adds a line and Enter sends;
+- the character counter works;
+- changing the audience updates the address;
+- with the Worker unreachable the page says so, and practice mode works without giving away the answer;
+- practice mode is offered only to students.
+
+Copy was checked in Chromium only, where Playwright can grant clipboard access: it copies the answer's markdown. In Firefox and WebKit the button falls back to selecting the text, which was not tested.
+
+With JavaScript off, the chat page explains that the coach needs JavaScript and links to the rules, guidelines and risks; the form stays hidden. The homepage checks were rerun after these changes: 107 of 107 pass.
+
+Found and fixed:
+- a repaint queued during streaming could wipe the "Stopped" or error note added at the end;
+- `__name__` was rendered as bold, eating the underscores;
+- `.btn { display: inline-flex }` overrode the `hidden` attribute, so hidden buttons (Stop, "Clear all ticks", the theme toggle without JavaScript) still showed. A global `[hidden] { display: none !important }` rule now wins.
+
+## 19. Docs and cleanup (2026-12-01, branch `feat/best-practices-site`)
+
+New README, `docs/CHAT_GUIDE.md`, `docs/CONTENT_GUIDE.md` and `LICENSE` (MIT for code, CC BY 4.0 for written content, as agreed).
+
+These README details were checked against their sources on 1 December 2026:
+- **Cloudflare docs:** the workers.dev subdomain change, custom domains, `wrangler rollback` (with no version id it returns to the version before the latest), `wrangler delete`, and the Free plan's 10 ms CPU limit per request.
+- **Anthropic's pricing page:** the fast model at $0.10 input and $0.50 output per million tokens for prompts up to 100,000 tokens; the advanced model at $2 and $10.
+
+Cloudflare's docs do not say whether an old workers.dev subdomain keeps working after a change, so the README says that.
+
+**Old-name inventory**, from `git grep` for Verve, Think First, robot and the old username:
+
+| Where | Decision |
+|---|---|
+| README (old tutor description, rename history) | Removed (rewritten) |
+| `config.js`, `chat.html` (username as the Cloudflare `workers.dev` subdomain) | Kept until renamed; steps in README "Rename the chatbot server address" |
+| `worker/wrangler.toml`, README deploy steps (`think-first-ai`, the old Worker's name) | Kept; needed to retire that Worker |
+| `TESTING.md` sections 1–14 | Kept: dated test records |
+| `tutor.js` "say what you think first" | Ordinary phrase, kept |
+| `style.css` "Roboto" | Font name, not a match |
+
+No course names were found. The GitHub repository's About text still describes the earlier site; changing it is a deploy step, done when the new site goes live.
+
+**Unit tests: 176 of 176 pass.**
+- Three new tests in `tests/site.test.js`: the docs exist and are linked from the README; the README has no angle-bracket fill-ins and covers deploy, rollback, renaming, cost and license; old names are gone from the README and guides.
+- The placeholder and old-name check now also covers the README, both guides and `LICENSE`.
+
+## 20. Final checks before merge (2026-12-01, branch `feat/best-practices-site`)
+
+All run on the final code of the branch.
+
+| Check | Result |
+|---|---|
+| Unit tests (`node --test tests/`, Node 26.13.1) | 176 of 176 pass (116 at the start of this work) |
+| Homepage in Chromium, Firefox, WebKit (Playwright; phone, tablet and desktop widths; light and dark; anchors, nav highlight, checklist, theme, `#chat`, no-JavaScript) | 107 of 107 pass |
+| Chat page in Chromium, Firefox, WebKit against a mock Worker (streaming, rule chips, safe rendering, Stop, Retry, Copy in Chromium, Clear, limits, unreachable AI, practice mode, no-JavaScript) | 170 of 170 pass |
+| Header at 320, 360, 390 and 768 px (Chromium, WebKit) | No overlap, all four links fit, no sideways scroll |
+| Secrets in tracked files (`git grep` for API keys) | None; `worker/.dev.vars` is gitignored |
+| `npm audit --omit=dev` | 0 vulnerabilities |
+| Worker bundle (`wrangler deploy --dry-run`) and local runtime smoke test | See section 17 |
+| External links on the pages and the rules file (curl, following redirects) | All 200, with three exceptions below |
+| Live site | Unchanged: still the version on `main` (nothing merged or deployed) |
+
+The three link exceptions:
+- The PNAS DOI returns 403 to automated requests; it opens in a browser.
+- The UNESCO guidance page timed out twice for curl, though it loaded for the source check earlier the same day.
+- The site's links to `LICENSE` and `docs/SOURCES_AUDIT.md` on GitHub return 404 until this branch is merged into `main`.
+
+**Not checked:**
+- Real Safari and real phones: the checks used Playwright's WebKit engine and phone-sized viewports.
+- Answers from the real models, and the deployed Worker. Neither the real key nor a deployment was used.
+- Whether long streamed answers stay within the Workers Free plan's 10 ms CPU limit.
+- Copy in Firefox and WebKit.
+
+Before merging, run `node scripts/live-check.mjs` against `wrangler dev` with the real key and read the replies. Then follow README "Deploy". README "Roll back" has the rollback steps.
+
+## 21. Worker deployed (2026-12-01)
+
+`npx wrangler deploy` (Wrangler 4.169.1) deployed `evolve-ai-chat` to `https://evolve-ai-chat.salhemamalik29.workers.dev`. That matches `config.js` and the `chat.html` Content-Security-Policy. The deploy created the `UsageCounter` Durable Object and reported a startup time of 4 ms. `ANTHROPIC_API_KEY` was set with `wrangler secret put`.
+
+**Checks on the deployed Worker:**
+
+| Request | Result |
+|---|---|
+| Preflight from `https://aibestpractices.github.io` | 204 |
+| POST from `https://evil.example` | 403 |
+| Chat before the key was set | 503, reason `setup` ("not configured") |
+| "What is version control, in two sentences?" (student) | Routed `fast` / `concept`; streamed in 15 pieces; `done` with rules R3, R11; the rules line was removed from the text |
+| A qPCR fold-change function with a pytest test (scientist) | Routed `advanced` / `code`; 4,717 characters with headings Assumptions, Code, Test, How to verify, Risks in order; no claim to have run code; `done` with rules R2, R3, R4, R5, R10; no rules-line leak |
+
+The second request confirms that the real API accepts the advanced model settings (adaptive thinking, effort, and `fallbacks: "default"` with the beta header). `scripts/live-check.mjs` was not run in full.

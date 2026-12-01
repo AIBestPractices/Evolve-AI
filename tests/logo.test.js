@@ -1,4 +1,4 @@
-// Tests for the Verve AI logo and brand name in the pages. The site is plain HTML (no components),
+// Tests for the Evolve AI logo, icons and brand name in the pages. The site is plain HTML (no components),
 // so these read the files and check the markup the brand spec asks for.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const index = read('index.html');
 const notFound = read('404.html');
-const css = read('verve-logo.css');
+const css = read('evolve-logo.css');
 
 /** Returns the first element whose opening tag matches `re`, up to its closing tag. */
 function element(html, re, tag) {
@@ -18,100 +18,73 @@ function element(html, re, tag) {
 }
 
 describe('header logo (animated) and 404 page logo (static)', () => {
-  const headerLogo = element(index, /<a class="verve-logo[^"]*"/, 'a');
-  const notFoundLogo = element(notFound, /<a class="verve-logo[^"]*"/, 'a');
+  const headerLogo = element(index, /<a class="evolve-logo evolve-logo--anim"/, 'a');
+  const notFoundLogo = element(notFound, /<a class="evolve-logo"/, 'a');
 
-  for (const [name, a] of [['index.html header', headerLogo], ['404.html', notFoundLogo]]) {
-    test(`${name}: the logo is a link named "Verve AI home" with hidden inner art and the wordmark`, () => {
-      assert.match(a, /aria-label="Verve AI home"/);
-      assert.match(a, /<svg class="verve-logo__mark" viewBox="-140 -80 280 160" aria-hidden="true" focusable="false">/);
-      assert.match(a, /<span class="verve-logo__word" aria-hidden="true">verve<span class="verve-logo__ai">AI<\/span><\/span>/);
+  for (const [name, a] of [['header', headerLogo], ['404 page', notFoundLogo]]) {
+    test(`${name}: the logo is a link named "Evolve AI home" with hidden inner art and the wordmark`, () => {
+      assert.match(a, /aria-label="Evolve AI home"/);
+      assert.match(a, /<svg class="evolve-logo__mark" viewBox="-140 -80 280 160" aria-hidden="true" focusable="false">/);
+      assert.match(a, /<span class="evolve-logo__word" aria-hidden="true">evolve<span class="evolve-logo__ai">AI<\/span><\/span>/);
     });
   }
 
-  test('the header logo sits in the header, uses the dark-surface colours and is the animated version', () => {
-    assert.ok(element(index, /<header class="site-header">/, 'header').includes(headerLogo));
-    assert.match(headerLogo, /<a class="verve-logo verve-logo--anim verve-on-dark" href="#top" aria-label="Verve AI home">/);
+  test('the header logo links home and is marked as the current page on the homepage', () => {
+    assert.match(headerLogo, /href="index.html" aria-label="Evolve AI home" aria-current="page"/);
   });
 
   test('the header logo has both V shapes and the ring, which form the finished "<>" at rest', () => {
-    assert.equal(headerLogo.match(/<path class="verve-v" d="M-65 -52 L0 52 L65 -52"\/>/g).length, 2);
-    assert.match(headerLogo, /<g class="verve-l">/);
-    assert.match(headerLogo, /<g class="verve-r">/);
-    assert.match(headerLogo, /<circle class="verve-ring" cx="0" cy="0" r="110"\/>/);
+    assert.equal(headerLogo.match(/<path class="evolve-v" d="M-65 -52 L0 52 L65 -52"\/>/g).length, 2);
+    assert.match(headerLogo, /<g class="evolve-l">/);
+    assert.match(headerLogo, /<g class="evolve-r">/);
+    assert.match(headerLogo, /<circle class="evolve-ring" cx="0" cy="0" r="110"\/>/);
   });
 
   test('the 404 page logo is the static "<>" (no animation)', () => {
-    assert.match(notFoundLogo, /d="M-22 -65 L-126 0 L-22 65"/);
-    assert.match(notFoundLogo, /d="M22 -65 L126 0 L22 65"/);
-    assert.doesNotMatch(notFound, /verve-logo--anim|verve-anim/);
+    assert.match(notFoundLogo, /<path class="evolve-v evolve-v--lt" d="M-22 -65 L-126 0 L-22 65"\/>/);
+    assert.match(notFoundLogo, /<path class="evolve-v evolve-v--gt" d="M22 -65 L126 0 L22 65"\/>/);
+    assert.doesNotMatch(notFound, /evolve-logo--anim/);
   });
 
-  test('the animated logo is only in the header: none in the hero', () => {
-    assert.equal(index.match(/verve-logo--anim/g).length, 1);
-    assert.doesNotMatch(index, /class="verve-anim/);
-    assert.doesNotMatch(element(index, /<section class="hero wrap"/, 'section'), /verve-logo|verve-word|verve-l"/);
+  test('only the header logo is animated', () => {
+    assert.equal(index.match(/evolve-logo--anim/g).length, 1);
   });
 });
 
-describe('the Verve AI mark replaces the robot drawings', () => {
-  for (const cls of ['hero-mark', 'chat-icon']) {
-    test(`${cls} is the "<>" mark, hidden from screen readers`, () => {
-      const svg = element(index, new RegExp(`<svg class="${cls} verve-on-dark"`), 'svg');
-      assert.match(svg, /viewBox="-140 -80 280 160" aria-hidden="true" focusable="false"/);
-      assert.match(svg, /<path class="verve-v verve-v--lt" d="M-22 -65 L-126 0 L-22 65"\/>/);
-      assert.match(svg, /<path class="verve-v verve-v--gt" d="M22 -65 L126 0 L22 65"\/>/);
-    });
-  }
-
-  test('no robot drawing is left on any page', () => {
-    for (const html of [index, notFound]) {
-      assert.doesNotMatch(html, /id="robot|href="#robot|hero-robot|viewBox="0 0 64 72"|viewBox="0 0 48 44"/);
-    }
-    assert.doesNotMatch(read('assets/favicon.svg'), /#A89888|#D6CBBE/); // the robot's taupe eyes and antenna
-  });
-});
-
-describe('logo styles', () => {
-  test('default palette tokens are exact', () => {
-    for (const [k, v] of Object.entries({
-      'verve-lt': '#1F5FD1', 'verve-gt': '#1D2F4A', 'verve-word': '#1D2F4A', 'verve-ai': '#1F5FD1',
-      'verve-tile': '#1D2F4A', 'verve-tile-lt': '#C5E3FF', 'verve-tile-gt': '#BDEEEA',
-      'verve-word-dark': '#F3F9FF', 'verve-ai-dark': '#C5E3FF',
-    })) assert.match(css, new RegExp(`--${k}: ${v};`), k);
+describe('logo styles (option A: indigo "<", teal ">")', () => {
+  test('palette tokens are exact', () => {
+    const tokens = {
+      'evolve-lt': '#4338CA', 'evolve-gt': '#0F766E', 'evolve-word': '#1A1733', 'evolve-ai': '#4338CA',
+      'evolve-tile': '#1E1B4B', 'evolve-lt-dark': '#A5B4FC', 'evolve-gt-dark': '#5EEAD4',
+      'evolve-word-dark': '#EEEDFB', 'evolve-ai-dark': '#A5B4FC',
+    };
+    for (const [k, v] of Object.entries(tokens)) assert.match(css, new RegExp(`--${k}: ${v};`), k);
   });
 
-  test('reduced motion switches the header animation off (and data-static="true" the hero one)', () => {
-    assert.match(css, /\.verve-anim\[data-static="true"\] \* \{ animation: none !important; \}/);
-    assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.verve-anim \*, \.verve-logo--anim, \.verve-logo--anim \* \{ animation: none !important; \}/);
+  test('the logo switches to its dark colours with the dark theme, from the device or the toggle', () => {
+    assert.match(css, /@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \{ --evolve-lt: var\(--evolve-lt-dark\)/);
+    assert.match(css, /:root\[data-theme="dark"\] \{ --evolve-lt: var\(--evolve-lt-dark\)/);
+  });
+
+  test('reduced motion switches the header animation off', () => {
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.evolve-logo--anim, \.evolve-logo--anim \* \{ animation: none !important; \}/);
   });
 
   test('the header logo replays "Slide and turn" on a 6.4s loop (2.9s animation + 3.5s hold)', () => {
-    for (const [sel, name] of [[':is\\(\\.verve-l, \\.verve-r\\)', 'verve-loop-v'], ['\\.verve-mark', 'verve-loop-pop'],
-      ['\\.verve-ring', 'verve-loop-ring'], ['\\.verve-logo__word', 'verve-loop-word']]) {
-      assert.match(css, new RegExp(`\\.verve-logo--anim ${sel} \\{[^}]*animation: ${name} 6\\.4s infinite both; \\}`), name);
+    for (const [sel, name] of [[':is\\(\\.evolve-l, \\.evolve-r\\)', 'evolve-loop-v'], ['\\.evolve-mark', 'evolve-loop-pop'],
+      ['\\.evolve-ring', 'evolve-loop-ring'], ['\\.evolve-logo__word', 'evolve-loop-word']]) {
+      assert.match(css, new RegExp(`\\.evolve-logo--anim ${sel} \\{[^}]*animation: ${name} 6\\.4s infinite both; \\}`), name);
     }
-    // The finished logo holds from the end of the animation (wordmark in at 44.53%) to the end of the cycle.
-    assert.match(css, /@keyframes verve-loop-v \{[\s\S]*?31\.5%, 100% \{ transform: translate\(var\(--fx\), 0\) rotate\(var\(--rot\)\); opacity: 1; \}/);
-    assert.match(css, /@keyframes verve-loop-word \{[\s\S]*?44\.53%, 100% \{ opacity: 1;/);
-  });
-
-  test('only the header logo loops; the hero lockup animations still play once', () => {
-    assert.equal(css.match(/infinite/g).length, 4);
-    assert.match(css, /\.verve-anim\[data-variant="a"\] :is\(\.verve-l, \.verve-r\) \{ animation: verve-ka 2\.4s both; \}/);
-  });
-
-  test('each variant has its own animation', () => {
-    for (const v of ['a', 'b', 'c']) assert.match(css, new RegExp(`\\.verve-anim\\[data-variant="${v}"\\]`));
-    for (const k of ['verve-ka', 'verve-kb', 'verve-kc']) assert.match(css, new RegExp(`@keyframes ${k} `));
+    assert.match(css, /@keyframes evolve-loop-v \{[\s\S]*?31\.5%, 100% \{ transform: translate\(var\(--fx\), 0\) rotate\(var\(--rot\)\); opacity: 1; \}/);
+    assert.match(css, /@keyframes evolve-loop-word \{[\s\S]*?44\.53%, 100% \{ opacity: 1;/);
   });
 
   test('the resting state is the finished "<>" logo', () => {
-    assert.match(css, /\.verve-l, \.verve-r \{ transform: translate\(var\(--fx\), 0\) rotate\(var\(--rot\)\); \}/);
+    assert.match(css, /\.evolve-l, \.evolve-r \{ transform: translate\(var\(--fx\), 0\) rotate\(var\(--rot\)\); \}/);
   });
 
   test('the pages load the logo styles and the Sora font', () => {
-    assert.match(index, /<link rel="stylesheet" href="verve-logo.css">/);
+    assert.match(index, /<link rel="stylesheet" href="evolve-logo.css">/);
     assert.match(index, /family=Sora:wght@600;700/);
     assert.match(notFound, /family=Sora:wght@600;700/);
   });
@@ -135,7 +108,7 @@ describe('icons, share image and manifest', () => {
     assert.deepEqual(pngSize('assets/icon-maskable-512.png'), [512, 512]);
     assert.deepEqual(pngSize('assets/og-image.png'), [1200, 630]);
     assert.ok(file('assets/og-image.png').length < 300 * 1024, 'og-image.png is under 300 KB');
-    for (const f of ['assets/verve-ai-logo.png', 'assets/verve-ai-logo-dark.png']) assert.ok(pngSize(f)[0] >= 900, f);
+    for (const f of ['assets/evolve-ai-logo.png', 'assets/evolve-ai-logo-dark.png']) assert.ok(pngSize(f)[0] >= 900, f);
   });
 
   test('favicon.ico holds 16, 32 and 48 pixel images', () => {
@@ -145,40 +118,43 @@ describe('icons, share image and manifest', () => {
   });
 
   test('share tags point at the live share image', () => {
-    const og = 'https://aibestpractices.github.io/Verve-AI/assets/og-image.png';
+    const og = 'https://aibestpractices.github.io/Evolve-AI/assets/og-image.png';
     assert.match(index, new RegExp(`<meta property="og:image" content="${og}">`));
     assert.match(index, new RegExp(`<meta name="twitter:image" content="${og}">`));
-    assert.match(index, /<meta property="og:site_name" content="Verve AI">/);
+    assert.match(index, /<meta property="og:site_name" content="Evolve AI">/);
     assert.match(index, /<meta name="twitter:card" content="summary_large_image">/);
   });
 
-  test('the manifest names Verve AI and its icons exist', () => {
+  test('the manifest names Evolve AI, uses the option A colours, and its icons exist', () => {
     const m = JSON.parse(read('site.webmanifest'));
-    assert.equal(m.name, 'Verve AI');
-    assert.equal(m.short_name, 'Verve AI');
-    assert.equal(m.theme_color, '#1D2F4A');
-    assert.equal(m.background_color, '#F3F9FF');
+    assert.equal(m.name, 'Evolve AI');
+    assert.equal(m.short_name, 'Evolve AI');
+    assert.equal(m.theme_color, '#1E1B4B');
+    assert.equal(m.background_color, '#F6F5FF');
     assert.equal(m.icons.filter((i) => i.purpose === 'maskable').length, 1);
     for (const i of m.icons) assert.ok(file(i.src).length > 0, i.src);
   });
 
-  test('favicon.svg is the Verve AI tile, not the old robot', () => {
+  test('favicon.svg is the option A tile: deep indigo with periwinkle "<" and mint ">"', () => {
     const fav = read('assets/favicon.svg');
-    assert.match(fav, /fill="#1D2F4A"/);
-    assert.match(fav, /stroke="#C5E3FF"/);
-    assert.match(fav, /stroke="#BDEEEA"/);
+    assert.match(fav, /fill="#1E1B4B"/);
+    assert.match(fav, /stroke="#A5B4FC"/);
+    assert.match(fav, /stroke="#5EEAD4"/);
   });
 });
 
 describe('brand name', () => {
-  test('page titles and description use Verve AI', () => {
-    assert.match(index, /<title>Verve AI: an AI tutor that builds thinking<\/title>/);
-    assert.match(index, /<meta name="description" content="Verve AI is /);
-    assert.match(notFound, /<title>Page not found · Verve AI<\/title>/);
-    assert.match(notFound, />Back to Verve AI<\/a>/);
+  test('page titles and description use Evolve AI', () => {
+    assert.match(index, /<title>Evolve AI: best practices for AI-assisted research code<\/title>/);
+    assert.match(index, /<meta name="description" content="Evolve AI teaches /);
+    assert.match(notFound, /<title>Page not found · Evolve AI<\/title>/);
+    assert.match(notFound, />Back to Evolve AI<\/a>/);
   });
 
-  test('"Think First" is no longer used as the brand on any page', () => {
-    for (const html of [index, notFound]) assert.doesNotMatch(html, /Think First(?!-)/);
+  test('old names are gone from the pages: Verve, Think First', () => {
+    for (const html of [index, notFound]) {
+      assert.doesNotMatch(html, /verve/i);
+      assert.doesNotMatch(html, /Think[ -]First/i);
+    }
   });
 });
