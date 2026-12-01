@@ -5,14 +5,14 @@
   </picture>
 </h1>
 
-**Status: complete (v1.0, 2026-11-26).** AI mode is live; 116 unit tests pass; checked on Chrome/Edge, Firefox and Safari (WebKit), on phones and tablets, and with JavaScript off. Test records: [TESTING.md](TESTING.md).
+**Status: being rebuilt (branch `feat/best-practices-site`).** Evolve AI is becoming an evidence-based best-practices site for AI-assisted research code. Done so far: the sources audit and the new homepage. Still to come: the chatbot server, the chat page and the docs. The live site still shows the previous version until this branch is merged. Test records: [TESTING.md](TESTING.md).
 
 - **Website:** https://aibestpractices.github.io/Evolve-AI/
 - **Repository:** https://github.com/AIBestPractices/Evolve-AI (renamed from `Verve-AI` on 2026-12-01, and before that from `Think-First-Chatbot`; old GitHub links to the repository redirect here, but old website addresses do not)
 
-Evolve AI is a website with a science and math tutor chatbot, the **Think-First Robot**. It won't give an answer until the student explains their thinking. Then it guides them with an example or a hint, so the student reaches the answer themselves.
+Evolve AI teaches scientists, programmers, researchers and students to use AI for research coding, effectively and safely. The homepage holds 11 rules, guidelines by level of rigor, nine risks with their evidence, a pre-merge checklist, a rules file for AI coding tools, and 16 checked sources ([docs/SOURCES_AUDIT.md](docs/SOURCES_AUDIT.md)). A separate chat page (in progress) shows the rules in action.
 
-The project shows how AI can benefit society when it is used as a tutor that builds thinking, not as an answer machine.
+Until the new chat page is finished, the chatbot code in this repository is still the earlier science and math tutor (the Think-First Robot), described below.
 
 ## How it works
 
@@ -31,7 +31,7 @@ Example:
 
 ## Logo
 
-The Evolve AI logo is two V letters that turn into code brackets: the left V rotates into `<`, the right V into `>`. The logo in the site header plays the "Slide and turn" animation when the page loads: the two V's slide in, turn into `<>`, and then "evolve AI" appears (about 2.9 seconds). The finished logo then holds for 3.5 seconds and the animation plays again, on a loop. People who turn off motion in their device settings see the finished logo, with no animation. The 404 page shows the finished logo, and the `<>` mark on its own appears next to the hero quote and in the chat header (it replaced the old robot drawings). The hero section has no logo. Colours are the "Sky and aqua" palette, set in `evolve-logo.css`; the wordmark uses the Sora font. The site is dark, so it uses the light-on-dark logo colours.
+The Evolve AI logo is two V letters that turn into code brackets: the left V rotates into `<`, the right V into `>`. The logo in the site header plays the "Slide and turn" animation: the two V's slide in, turn into `<>`, and then "evolve AI" appears (about 2.9 seconds); the finished logo holds for 3.5 seconds and the animation plays again, on a loop. People who turn off motion in their device settings see the finished logo. Colours are option A, two-tone: indigo `<` and teal `>` on light backgrounds, periwinkle and mint on dark ones (set in `evolve-logo.css`). The wordmark uses the Sora font. The site has a light and a dark theme: it follows the device setting, and a toggle (header on wider screens, footer on phones) lets visitors choose.
 
 ## Architecture
 
@@ -55,8 +55,12 @@ Anthropic Messages API (the fast model)
 
 | Path | What it is |
 |---|---|
-| `index.html`, `style.css` | The page and its styles |
-| `evolve-logo.css` | The Evolve AI logo: brand colours, the static navbar logo and the animated hero logo |
+| `index.html` | The homepage: rules, guidelines, risks, checklist and sources |
+| `style.css` | Site styles: light and dark themes, ambient background, section colours |
+| `site.js`, `theme.js` | Page enhancements (links open their rule, section highlight, checklist saved in the browser, theme toggle, old `#chat` link) and the saved-theme loader |
+| `downloads/AI_CODING_RULES.md` | The rules as instructions for an AI coding tool |
+| `docs/SOURCES_AUDIT.md` | How each source was checked, and the claims the site may make from it |
+| `evolve-logo.css` | The Evolve AI logo: colours for both themes, the static logo and the animated header logo |
 | `script.js` | Chat UI: talks to the Worker, falls back to the scripted tutor |
 | `tutor.js` | Scripted fallback tutor (pure functions, unit tested) |
 | `config.js` | `WORKER_URL`, the Worker's address |
@@ -79,7 +83,7 @@ Anthropic Messages API (the fast model)
 
 ### Safety in the page
 
-- A Content-Security-Policy in `index.html` only lets the page load its own scripts, Google Fonts, and talk to its own Worker (plus `http://localhost:8787` for local testing).
+- A Content-Security-Policy in `index.html` only lets the page load its own scripts and styles and Google Fonts. It blocks inline scripts and inline `style` attributes, so the pages use classes instead. The homepage makes no network requests of its own.
 - Chat messages are always inserted as plain text, never as HTML.
 
 ## Run it locally

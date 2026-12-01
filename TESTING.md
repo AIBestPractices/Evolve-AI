@@ -444,3 +444,34 @@ What changed: the wordmark reads "evolve AI" in the header and on the 404 page; 
 ## 15. Best-practices site: baseline (2026-12-01, branch `feat/best-practices-site`)
 
 Before the rebuild into an AI best-practices site, `node --test tests/` on Node 26.13.1: **116 tests, 116 pass, 0 fail** (17 suites; `tests/tutor.test.js`, `tests/worker.test.js`, `tests/logo.test.js`). Later sections record which tests changed and why.
+
+## 16. Homepage rebuild (2026-12-01, branch `feat/best-practices-site`)
+
+The homepage is now the best-practices site: hero with the mission and headline principle, four audience paths, why best practices matter, the 11 rules, guidelines in three levels, nine risks, the adopt-it checklist and rules file, 16 sources, and a closing link to the chat page. New look: ambient light and dark themes (indigo, violet, teal, sky, coral), logo option A (indigo `<`, teal `>`; periwinkle and mint on dark). The chatbot moved off the homepage; `chat.html` is built in a later phase, so until then that link returns the 404 page locally.
+
+**Unit tests: 145 of 145 pass** (116 before).
+- `tests/logo.test.js` was rewritten because the things it checked changed on purpose: the colour tokens (now option A), the header logo markup (no forced dark class, links to `index.html` with `aria-current="page"`), the unused hero animation variants (removed from `evolve-logo.css`), the robot-replacement marks in the hero and chat header (both gone with the chat), the page title and description, and the favicon and manifest colours. It still checks the same behaviours: logo markup and accessible name, the finished `<>` at rest, the 6.4 s loop, reduced motion, icon sizes, the ICO sizes, share tags and the brand name. It now also checks that "Verve" and "Think First" are gone from the pages.
+- New `tests/site.test.js` (33 tests; `tests/logo.test.js` now has 20, down from 24): the 11 rules in order with their titles, sections and exact source lists; our-advice labels; nine risks with evidence, limits and linked rules; 16 sources with https links, all cited and all in the audit file with matching links; the "do not endorse" notice; section order; old `#how`, `#why` and `#chat` targets; header links and button; hero text; audience links; every in-page link has a target; unique ids; footer links and review date; checklist keys; the rules file covers R1–R11; the Content-Security-Policy; no inline styles or scripts; every local file the page links to exists; no placeholders or the old username; no syntax older browsers can't parse in `site.js` and `theme.js`.
+
+**Browser checks** with Playwright 1.65.1 (Chromium 1255, Firefox 1572, WebKit 2388), against a local server that serves the site at `/Evolve-AI/` like GitHub Pages, with reduced motion on: **107 of 107 pass.** Chromium at 390, 768 and 1280 px wide, Firefox and WebKit at 390 and 1280, each in light and dark mode:
+- no sideways scrolling; the header button is visible and on screen;
+- opening `#R4` opens that rule and puts its heading within 40 px below the sticky header;
+- clicking a link to a closed risk opens it below the header;
+- the header highlights Guidelines while that section is being read;
+- no JavaScript errors or blocked content.
+
+Chromium only:
+- checklist ticks survive a reload, the progress line counts them, and "Clear all ticks" works;
+- the theme toggle switches and is remembered after a reload;
+- `#chat` goes to `chat.html`;
+- `#how` and `#why` land in the best-practices section;
+- every in-page link has a target.
+
+With JavaScript off (390 px), all 11 rules, 16 sources and the chat link are present, nothing scrolls sideways, and the theme toggle stays hidden. Separately, the header was measured at 320, 360, 390 and 768 px in Chromium and WebKit: the logo, button and links never overlap, and all four links fit without scrolling (below 340 px the header shows the `<>` mark without the word).
+
+Found and fixed during these checks:
+- the Content-Security-Policy blocked inline `style` attributes, so they became classes;
+- anchors landed about 80 px too low because `scroll-padding-top` and `scroll-margin-top` added up;
+- on phones the theme toggle overlapped the wordmark, so it moved to the footer on narrow screens;
+- the nav links squashed together at 360 px;
+- the light README logo and share image were rendered in dark colours because the render followed this computer's dark mode.

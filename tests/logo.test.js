@@ -1,4 +1,4 @@
-// Tests for the Evolve AI logo and brand name in the pages. The site is plain HTML (no components),
+// Tests for the Evolve AI logo, icons and brand name in the pages. The site is plain HTML (no components),
 // so these read the files and check the markup the brand spec asks for.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,10 +18,10 @@ function element(html, re, tag) {
 }
 
 describe('header logo (animated) and 404 page logo (static)', () => {
-  const headerLogo = element(index, /<a class="evolve-logo[^"]*"/, 'a');
-  const notFoundLogo = element(notFound, /<a class="evolve-logo[^"]*"/, 'a');
+  const headerLogo = element(index, /<a class="evolve-logo evolve-logo--anim"/, 'a');
+  const notFoundLogo = element(notFound, /<a class="evolve-logo"/, 'a');
 
-  for (const [name, a] of [['index.html header', headerLogo], ['404.html', notFoundLogo]]) {
+  for (const [name, a] of [['header', headerLogo], ['404 page', notFoundLogo]]) {
     test(`${name}: the logo is a link named "Evolve AI home" with hidden inner art and the wordmark`, () => {
       assert.match(a, /aria-label="Evolve AI home"/);
       assert.match(a, /<svg class="evolve-logo__mark" viewBox="-140 -80 280 160" aria-hidden="true" focusable="false">/);
@@ -29,9 +29,8 @@ describe('header logo (animated) and 404 page logo (static)', () => {
     });
   }
 
-  test('the header logo sits in the header, uses the dark-surface colours and is the animated version', () => {
-    assert.ok(element(index, /<header class="site-header">/, 'header').includes(headerLogo));
-    assert.match(headerLogo, /<a class="evolve-logo evolve-logo--anim evolve-on-dark" href="#top" aria-label="Evolve AI home">/);
+  test('the header logo links home and is marked as the current page on the homepage', () => {
+    assert.match(headerLogo, /href="index.html" aria-label="Evolve AI home" aria-current="page"/);
   });
 
   test('the header logo has both V shapes and the ring, which form the finished "<>" at rest', () => {
@@ -42,48 +41,33 @@ describe('header logo (animated) and 404 page logo (static)', () => {
   });
 
   test('the 404 page logo is the static "<>" (no animation)', () => {
-    assert.match(notFoundLogo, /d="M-22 -65 L-126 0 L-22 65"/);
-    assert.match(notFoundLogo, /d="M22 -65 L126 0 L22 65"/);
-    assert.doesNotMatch(notFound, /evolve-logo--anim|evolve-anim/);
+    assert.match(notFoundLogo, /<path class="evolve-v evolve-v--lt" d="M-22 -65 L-126 0 L-22 65"\/>/);
+    assert.match(notFoundLogo, /<path class="evolve-v evolve-v--gt" d="M22 -65 L126 0 L22 65"\/>/);
+    assert.doesNotMatch(notFound, /evolve-logo--anim/);
   });
 
-  test('the animated logo is only in the header: none in the hero', () => {
+  test('only the header logo is animated', () => {
     assert.equal(index.match(/evolve-logo--anim/g).length, 1);
-    assert.doesNotMatch(index, /class="evolve-anim/);
-    assert.doesNotMatch(element(index, /<section class="hero wrap"/, 'section'), /evolve-logo|evolve-word|evolve-l"/);
   });
 });
 
-describe('the Evolve AI mark replaces the robot drawings', () => {
-  for (const cls of ['hero-mark', 'chat-icon']) {
-    test(`${cls} is the "<>" mark, hidden from screen readers`, () => {
-      const svg = element(index, new RegExp(`<svg class="${cls} evolve-on-dark"`), 'svg');
-      assert.match(svg, /viewBox="-140 -80 280 160" aria-hidden="true" focusable="false"/);
-      assert.match(svg, /<path class="evolve-v evolve-v--lt" d="M-22 -65 L-126 0 L-22 65"\/>/);
-      assert.match(svg, /<path class="evolve-v evolve-v--gt" d="M22 -65 L126 0 L22 65"\/>/);
-    });
-  }
-
-  test('no robot drawing is left on any page', () => {
-    for (const html of [index, notFound]) {
-      assert.doesNotMatch(html, /id="robot|href="#robot|hero-robot|viewBox="0 0 64 72"|viewBox="0 0 48 44"/);
-    }
-    assert.doesNotMatch(read('assets/favicon.svg'), /#A89888|#D6CBBE/); // the robot's taupe eyes and antenna
-  });
-});
-
-describe('logo styles', () => {
-  test('default palette tokens are exact', () => {
-    for (const [k, v] of Object.entries({
-      'evolve-lt': '#1F5FD1', 'evolve-gt': '#1D2F4A', 'evolve-word': '#1D2F4A', 'evolve-ai': '#1F5FD1',
-      'evolve-tile': '#1D2F4A', 'evolve-tile-lt': '#C5E3FF', 'evolve-tile-gt': '#BDEEEA',
-      'evolve-word-dark': '#F3F9FF', 'evolve-ai-dark': '#C5E3FF',
-    })) assert.match(css, new RegExp(`--${k}: ${v};`), k);
+describe('logo styles (option A: indigo "<", teal ">")', () => {
+  test('palette tokens are exact', () => {
+    const tokens = {
+      'evolve-lt': '#4338CA', 'evolve-gt': '#0F766E', 'evolve-word': '#1A1733', 'evolve-ai': '#4338CA',
+      'evolve-tile': '#1E1B4B', 'evolve-lt-dark': '#A5B4FC', 'evolve-gt-dark': '#5EEAD4',
+      'evolve-word-dark': '#EEEDFB', 'evolve-ai-dark': '#A5B4FC',
+    };
+    for (const [k, v] of Object.entries(tokens)) assert.match(css, new RegExp(`--${k}: ${v};`), k);
   });
 
-  test('reduced motion switches the header animation off (and data-static="true" the hero one)', () => {
-    assert.match(css, /\.evolve-anim\[data-static="true"\] \* \{ animation: none !important; \}/);
-    assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.evolve-anim \*, \.evolve-logo--anim, \.evolve-logo--anim \* \{ animation: none !important; \}/);
+  test('the logo switches to its dark colours with the dark theme, from the device or the toggle', () => {
+    assert.match(css, /@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \{ --evolve-lt: var\(--evolve-lt-dark\)/);
+    assert.match(css, /:root\[data-theme="dark"\] \{ --evolve-lt: var\(--evolve-lt-dark\)/);
+  });
+
+  test('reduced motion switches the header animation off', () => {
+    assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.evolve-logo--anim, \.evolve-logo--anim \* \{ animation: none !important; \}/);
   });
 
   test('the header logo replays "Slide and turn" on a 6.4s loop (2.9s animation + 3.5s hold)', () => {
@@ -91,19 +75,8 @@ describe('logo styles', () => {
       ['\\.evolve-ring', 'evolve-loop-ring'], ['\\.evolve-logo__word', 'evolve-loop-word']]) {
       assert.match(css, new RegExp(`\\.evolve-logo--anim ${sel} \\{[^}]*animation: ${name} 6\\.4s infinite both; \\}`), name);
     }
-    // The finished logo holds from the end of the animation (wordmark in at 44.53%) to the end of the cycle.
     assert.match(css, /@keyframes evolve-loop-v \{[\s\S]*?31\.5%, 100% \{ transform: translate\(var\(--fx\), 0\) rotate\(var\(--rot\)\); opacity: 1; \}/);
     assert.match(css, /@keyframes evolve-loop-word \{[\s\S]*?44\.53%, 100% \{ opacity: 1;/);
-  });
-
-  test('only the header logo loops; the hero lockup animations still play once', () => {
-    assert.equal(css.match(/infinite/g).length, 4);
-    assert.match(css, /\.evolve-anim\[data-variant="a"\] :is\(\.evolve-l, \.evolve-r\) \{ animation: evolve-ka 2\.4s both; \}/);
-  });
-
-  test('each variant has its own animation', () => {
-    for (const v of ['a', 'b', 'c']) assert.match(css, new RegExp(`\\.evolve-anim\\[data-variant="${v}"\\]`));
-    for (const k of ['evolve-ka', 'evolve-kb', 'evolve-kc']) assert.match(css, new RegExp(`@keyframes ${k} `));
   });
 
   test('the resting state is the finished "<>" logo', () => {
@@ -152,33 +125,36 @@ describe('icons, share image and manifest', () => {
     assert.match(index, /<meta name="twitter:card" content="summary_large_image">/);
   });
 
-  test('the manifest names Evolve AI and its icons exist', () => {
+  test('the manifest names Evolve AI, uses the option A colours, and its icons exist', () => {
     const m = JSON.parse(read('site.webmanifest'));
     assert.equal(m.name, 'Evolve AI');
     assert.equal(m.short_name, 'Evolve AI');
-    assert.equal(m.theme_color, '#1D2F4A');
-    assert.equal(m.background_color, '#F3F9FF');
+    assert.equal(m.theme_color, '#1E1B4B');
+    assert.equal(m.background_color, '#F6F5FF');
     assert.equal(m.icons.filter((i) => i.purpose === 'maskable').length, 1);
     for (const i of m.icons) assert.ok(file(i.src).length > 0, i.src);
   });
 
-  test('favicon.svg is the Evolve AI tile, not the old robot', () => {
+  test('favicon.svg is the option A tile: deep indigo with periwinkle "<" and mint ">"', () => {
     const fav = read('assets/favicon.svg');
-    assert.match(fav, /fill="#1D2F4A"/);
-    assert.match(fav, /stroke="#C5E3FF"/);
-    assert.match(fav, /stroke="#BDEEEA"/);
+    assert.match(fav, /fill="#1E1B4B"/);
+    assert.match(fav, /stroke="#A5B4FC"/);
+    assert.match(fav, /stroke="#5EEAD4"/);
   });
 });
 
 describe('brand name', () => {
   test('page titles and description use Evolve AI', () => {
-    assert.match(index, /<title>Evolve AI: an AI tutor that builds thinking<\/title>/);
-    assert.match(index, /<meta name="description" content="Evolve AI is /);
+    assert.match(index, /<title>Evolve AI: best practices for AI-assisted research code<\/title>/);
+    assert.match(index, /<meta name="description" content="Evolve AI teaches /);
     assert.match(notFound, /<title>Page not found · Evolve AI<\/title>/);
     assert.match(notFound, />Back to Evolve AI<\/a>/);
   });
 
-  test('"Think First" is no longer used as the brand on any page', () => {
-    for (const html of [index, notFound]) assert.doesNotMatch(html, /Think First(?!-)/);
+  test('old names are gone from the pages: Verve, Think First', () => {
+    for (const html of [index, notFound]) {
+      assert.doesNotMatch(html, /verve/i);
+      assert.doesNotMatch(html, /Think[ -]First/i);
+    }
   });
 });

@@ -1,121 +1,71 @@
-/* ===== Evolve AI logo: tokens (default palette: Sky and aqua) ===== */
+/* ===== Evolve AI logo (option A, two-tone): indigo "<", teal ">". =====
+   The colours follow the page theme: light by default, dark when the device asks for dark
+   (prefers-color-scheme) or the page sets data-theme="dark" on <html>. */
 :root {
-  --evolve-lt: #1F5FD1;        /* "<" stroke on light surfaces */
-  --evolve-gt: #1D2F4A;        /* ">" stroke on light surfaces */
-  --evolve-word: #1D2F4A;      /* "evolve" wordmark on light surfaces */
-  --evolve-ai: #1F5FD1;        /* "AI" tag on light surfaces */
-  --evolve-tile: #1D2F4A;      /* app icon tile fill */
-  --evolve-tile-lt: #C5E3FF;   /* "<" on dark surfaces and on the tile */
-  --evolve-tile-gt: #BDEEEA;   /* ">" on dark surfaces and on the tile */
-  --evolve-word-dark: #F3F9FF; /* wordmark on dark surfaces */
-  --evolve-ai-dark: #C5E3FF;   /* "AI" tag on dark surfaces */
+  --evolve-lt: #4338CA;      /* "<" on light surfaces (indigo) */
+  --evolve-gt: #0F766E;      /* ">" on light surfaces (teal) */
+  --evolve-word: #1A1733;    /* "evolve" wordmark on light surfaces */
+  --evolve-ai: #4338CA;      /* "AI" tag on light surfaces */
+  --evolve-tile: #1E1B4B;    /* app icon tile fill */
+  --evolve-lt-dark: #A5B4FC; /* "<" on dark surfaces and on the tile */
+  --evolve-gt-dark: #5EEAD4; /* ">" on dark surfaces and on the tile */
+  --evolve-word-dark: #EEEDFB;
+  --evolve-ai-dark: #A5B4FC;
 }
-/* Put this class on the logo (or any ancestor) when it sits on a dark surface. */
-.evolve-on-dark {
-  --evolve-lt: var(--evolve-tile-lt);
-  --evolve-gt: var(--evolve-tile-gt);
-  --evolve-word: var(--evolve-word-dark);
-  --evolve-ai: var(--evolve-ai-dark);
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --evolve-lt: var(--evolve-lt-dark); --evolve-gt: var(--evolve-gt-dark); --evolve-word: var(--evolve-word-dark); --evolve-ai: var(--evolve-ai-dark); }
 }
+:root[data-theme="dark"] { --evolve-lt: var(--evolve-lt-dark); --evolve-gt: var(--evolve-gt-dark); --evolve-word: var(--evolve-word-dark); --evolve-ai: var(--evolve-ai-dark); }
+/* Forces the dark-surface colours whatever the theme (e.g. on a dark tile). */
+.evolve-on-dark { --evolve-lt: var(--evolve-lt-dark); --evolve-gt: var(--evolve-gt-dark); --evolve-word: var(--evolve-word-dark); --evolve-ai: var(--evolve-ai-dark); }
 
 /* ===== Shared mark styles ===== */
-.evolve-v { fill: none; stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
+.evolve-v { fill: none; stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; }
 .evolve-v--lt, .evolve-l .evolve-v { stroke: var(--evolve-lt); }
 .evolve-v--gt, .evolve-r .evolve-v { stroke: var(--evolve-gt); }
 
-/* ===== Static horizontal lockup (navbar, footer, auth pages) ===== */
+/* ===== Horizontal lockup: mark + "evolve AI" ===== */
 .evolve-logo { display: inline-flex; align-items: center; gap: .5em; font-size: 24px; line-height: 1; text-decoration: none; color: var(--evolve-word); }
 .evolve-logo__mark { display: block; flex: none; height: 1.35em; width: auto; }
-.evolve-logo__mark .evolve-v { stroke-width: 22; } /* heavier than the hero mark so it holds up next to the wordmark at small sizes */
 .evolve-logo__word { font: 600 1em/1 'Sora', system-ui, sans-serif; letter-spacing: -.01em; }
 .evolve-logo__ai { margin-left: .28em; font-size: .58em; font-weight: 700; letter-spacing: .06em; color: var(--evolve-ai); }
 .evolve-logo:focus-visible { outline: 3px solid var(--evolve-lt); outline-offset: 4px; border-radius: 8px; }
 
-/* ===== Animated stacked lockup (landing hero) ===== */
-.evolve-anim { display: block; width: 100%; max-width: 480px; height: auto; overflow: hidden; }
+/* The two V's: at rest they are turned into "<" and ">" (so no-JS and reduced motion show the finished logo). */
 .evolve-l, .evolve-r, .evolve-mark, .evolve-ring { transform-origin: 0 0; }
-.evolve-l { --fx: -74px; --mx: -110px; --rot: 90deg;  --sx: -520px; --sy: -150px; --sr: -270deg; }
-.evolve-r { --fx:  74px; --mx:  110px; --rot: -90deg; --sx:  520px; --sy:  150px; --sr:  270deg; }
-/* Resting state is the finished logo, so no-JS, SSR and reduced-motion all show "<>" */
+.evolve-l { --fx: -74px; --mx: -110px; --rot: 90deg;  --sx: -520px; }
+.evolve-r { --fx:  74px; --mx:  110px; --rot: -90deg; --sx:  520px; }
 .evolve-l, .evolve-r { transform: translate(var(--fx), 0) rotate(var(--rot)); }
-.evolve-ring { fill: none; stroke: var(--evolve-lt); stroke-width: 2; opacity: 0; }
-.evolve-word { font: 600 56px 'Sora', system-ui, sans-serif; fill: var(--evolve-word); letter-spacing: -.01em; }
-.evolve-word .evolve-ai { font-size: 30px; font-weight: 700; letter-spacing: .06em; fill: var(--evolve-ai); }
+.evolve-ring { fill: none; stroke: var(--evolve-lt); stroke-width: 6; opacity: 0; }
 
-.evolve-anim[data-variant="a"] { --form: 2s; }
-.evolve-anim[data-variant="b"] { --form: 1.3s; }
-.evolve-anim[data-variant="c"] { --form: 2.3s; }
-.evolve-anim[data-variant="a"] :is(.evolve-l, .evolve-r) { animation: evolve-ka 2.4s both; }
-.evolve-anim[data-variant="b"] :is(.evolve-l, .evolve-r) { animation: evolve-kb 1.9s both; }
-.evolve-anim[data-variant="c"] .evolve-l { animation: evolve-kc 2.6s both; }
-.evolve-anim[data-variant="c"] .evolve-r { animation: evolve-kc 2.6s .14s both; }
-.evolve-anim .evolve-mark { animation: evolve-pop .5s calc(var(--form) - .08s) both; }
-.evolve-anim .evolve-ring { animation: evolve-ring .9s var(--form) forwards; }
-.evolve-anim .evolve-word { animation: evolve-word .8s calc(var(--form) + .05s) both; }
-
-/* A: slide in from the sides, pause, turn a quarter each way while closing the gap */
-@keyframes evolve-ka {
-  0%   { transform: translate(var(--sx), 0) rotate(0deg); opacity: 0; animation-timing-function: cubic-bezier(.16,.84,.3,1); }
-  38%  { transform: translate(var(--mx), 0) rotate(0deg); opacity: 1; }
-  46%  { transform: translate(var(--mx), 0) rotate(0deg); animation-timing-function: cubic-bezier(.68,-.4,.27,1.4); }
-  84%, 100% { transform: translate(var(--fx), 0) rotate(var(--rot)); opacity: 1; }
-}
-/* B: fly in from opposite corners while spinning, land as brackets */
-@keyframes evolve-kb {
-  0%   { transform: translate(var(--sx), var(--sy)) rotate(var(--sr)) scale(.4); opacity: 0; animation-timing-function: cubic-bezier(.2,.85,.25,1.05); }
-  70%, 100% { transform: translate(var(--fx), 0) rotate(var(--rot)) scale(1); opacity: 1; }
-}
-/* C: drop in, bounce once, flip into place (right V starts .14s later) */
-@keyframes evolve-kc {
-  0%   { transform: translate(var(--mx), -320px) rotate(0deg); opacity: 0; animation-timing-function: cubic-bezier(.55,0,.9,.6); }
-  22%  { transform: translate(var(--mx), 0) rotate(0deg); opacity: 1; animation-timing-function: cubic-bezier(.2,.8,.4,1); }
-  31%  { transform: translate(var(--mx), -26px) rotate(0deg); animation-timing-function: cubic-bezier(.6,0,.9,.5); }
-  39%  { transform: translate(var(--mx), 0) rotate(0deg); }
-  50%  { transform: translate(var(--mx), 0) rotate(0deg); animation-timing-function: cubic-bezier(.7,-.45,.25,1.3); }
-  86%, 100% { transform: translate(var(--fx), 0) rotate(var(--rot)); opacity: 1; }
-}
-@keyframes evolve-pop  { 0% { transform: scale(1); } 40% { transform: scale(1.07); } 100% { transform: scale(1); } }
-@keyframes evolve-ring { 0% { transform: scale(.55); opacity: .75; } 100% { transform: scale(1.7); opacity: 0; } }
-@keyframes evolve-word {
-  0%   { opacity: 0; transform: translateY(14px); letter-spacing: .22em; }
-  100% { opacity: 1; transform: translateY(0); letter-spacing: -.01em; }
-}
-
-/* ===== Animated horizontal lockup (site header): variant A, "Slide and turn", on a loop =====
-   Each cycle is 6.4s: the animation (V's 0-2.4s, pop from 1.92s, ring 2.0-2.9s, wordmark 2.05-2.85s,
-   the same timings as the hero lockup) and then the finished logo holds for 3.5s before it replays.
-   CSS has no pause between repeats, so the hold is built into the keyframes below: each percentage
-   is the hero timing divided by 6.4s. The mark lets the V's draw outside its box while they slide in.
-   At rest, and with reduced motion, it is the finished logo. */
+/* ===== Animated header logo: "Slide and turn", on a loop =====
+   Each cycle is 6.4s: the V's slide in and turn into "<>" (0-2.4s), the mark pops (from 1.92s),
+   a ring pulses (2.0-2.9s), the wordmark comes in (2.05-2.85s), then the finished logo holds
+   for 3.5s. CSS has no pause between repeats, so the hold is part of each keyframe timeline. */
 .evolve-logo--anim .evolve-logo__mark { overflow: visible; }
 .evolve-logo--anim :is(.evolve-l, .evolve-r) { animation: evolve-loop-v 6.4s infinite both; }
 .evolve-logo--anim .evolve-mark { animation: evolve-loop-pop 6.4s infinite both; }
-.evolve-logo--anim .evolve-ring { stroke-width: 6; animation: evolve-loop-ring 6.4s infinite both; } /* 6, not 2: the header mark is drawn ~5x smaller than the hero */
+.evolve-logo--anim .evolve-ring { animation: evolve-loop-ring 6.4s infinite both; }
 .evolve-logo--anim .evolve-logo__word { display: inline-block; animation: evolve-loop-word 6.4s infinite both; }
 
-/* evolve-ka (2.4s) on a 6.4s cycle: 38% -> 14.25%, 46% -> 17.25%, 84% -> 31.5%, then hold */
 @keyframes evolve-loop-v {
   0%      { transform: translate(var(--sx), 0) rotate(0deg); opacity: 0; animation-timing-function: cubic-bezier(.16,.84,.3,1); }
   14.25%  { transform: translate(var(--mx), 0) rotate(0deg); opacity: 1; }
   17.25%  { transform: translate(var(--mx), 0) rotate(0deg); animation-timing-function: cubic-bezier(.68,-.4,.27,1.4); }
   31.5%, 100% { transform: translate(var(--fx), 0) rotate(var(--rot)); opacity: 1; }
 }
-/* evolve-pop (.5s from 1.92s): 30% -> 37.81% */
 @keyframes evolve-loop-pop { 0%, 30% { transform: scale(1); } 33.13% { transform: scale(1.07); } 37.81%, 100% { transform: scale(1); } }
-/* evolve-ring (.9s from 2.0s): 31.25% -> 45.31% */
 @keyframes evolve-loop-ring {
   0%, 31.24% { transform: scale(.55); opacity: 0; }
   31.25%     { transform: scale(.55); opacity: .75; }
   45.31%, 100% { transform: scale(1.7); opacity: 0; }
 }
-/* evolve-word (.8s from 2.05s): 32.03% -> 44.53% */
 @keyframes evolve-loop-word {
   0%, 32.03% { opacity: 0; transform: translateY(14px); letter-spacing: .22em; }
   44.53%, 100% { opacity: 1; transform: translateY(0); letter-spacing: -.01em; }
 }
 
-/* Static mode (animate={false}) and reduced motion: no animation, finished logo only */
-.evolve-anim[data-static="true"] * { animation: none !important; }
+/* Reduced motion: no animation, finished logo only. */
 @media (prefers-reduced-motion: reduce) {
-  .evolve-anim *, .evolve-logo--anim, .evolve-logo--anim * { animation: none !important; }
+  .evolve-logo--anim, .evolve-logo--anim * { animation: none !important; }
 }
