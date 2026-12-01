@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Only this site's own scripts and styles, Google Fonts, and the chat Worker (localhost:8787 for local testing). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://evolve-ai-chat.salhemamalik29.workers.dev http://localhost:8787; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Rules in action: the Evolve AI coach</title>
+  <meta name="description" content="Ask the Evolve AI coach about coding, science and AI. It shows which best-practice rules it applied, and it never claims to have run your code.">
+  <meta name="theme-color" content="#F6F5FF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E0C1D" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta property="og:site_name" content="Evolve AI">
+  <meta property="og:title" content="Rules in action: the Evolve AI coach">
+  <meta property="og:image" content="https://aibestpractices.github.io/Evolve-AI/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="evolve-logo.css">
+  <script src="theme.js"></script>
+  <script type="module" src="site.js"></script>
+  <script type="module" src="chat-ui.js"></script>
+</head>
+<body data-page="chat">
+  <a class="skip-link" href="#chat-input">Skip to the message box</a>
+  <div class="ambient" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="evolve-logo evolve-logo--anim" href="index.html" aria-label="Evolve AI home">
+        <svg class="evolve-logo__mark" viewBox="-140 -80 280 160" aria-hidden="true" focusable="false">
+          <circle class="evolve-ring" cx="0" cy="0" r="110"/>
+          <g class="evolve-mark">
+            <g class="evolve-l"><path class="evolve-v" d="M-65 -52 L0 52 L65 -52"/></g>
+            <g class="evolve-r"><path class="evolve-v" d="M-65 -52 L0 52 L65 -52"/></g>
+          </g>
+        </svg>
+        <span class="evolve-logo__word" aria-hidden="true">evolve<span class="evolve-logo__ai">AI</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="index.html#rules" class="c-indigo">Rules</a></li>
+          <li><a href="index.html#guidelines" class="c-teal">Guidelines</a></li>
+          <li><a href="index.html#risks" class="c-coral">Risks</a></li>
+          <li><a href="index.html#sources" class="c-sky">Sources</a></li>
+        </ul>
+      </nav>
+      <div class="header-tools">
+        <button type="button" class="theme-toggle" id="theme-toggle" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+        </button>
+      </div>
+      <a class="btn btn-primary header-cta" href="chat.html" aria-current="page">See the rules in action</a>
+    </div>
+  </header>
+
+  <main id="main" class="s-chat">
+    <section class="section chat-page" aria-labelledby="chat-title">
+      <div class="wrap chat-layout">
+        <div class="chat-main">
+          <p class="kicker">Rules in action</p>
+          <h1 id="chat-title">The AI coach</h1>
+          <p class="lede">Ask about coding, science or AI, from beginner to expert. The coach applies the <a href="index.html#rules">11 rules</a> and shows which ones it used.</p>
+
+          <p class="warn" role="note"><strong>AI can be wrong.</strong> Check what it tells you, run code yourself, and don't share private data: no passwords, keys, patient or participant data, or unpublished results.</p>
+
+          <fieldset class="audience" id="audience">
+            <legend>I am a</legend>
+            <label><input type="radio" name="audience" value="scientist"><span>Scientist</span></label>
+            <label><input type="radio" name="audience" value="student"><span>Student</span></label>
+            <label><input type="radio" name="audience" value="engineer"><span>Programmer or engineer</span></label>
+            <label><input type="radio" name="audience" value="educator"><span>Educator</span></label>
+            <label><input type="radio" name="audience" value="other" checked><span>Other</span></label>
+          </fieldset>
+
+          <section class="chat-card" aria-label="Conversation with the AI coach">
+            <div class="chat-toolbar">
+              <p class="mode" id="mode" role="status">AI coach</p>
+              <button type="button" class="btn btn-ghost btn-small" id="clear-btn" disabled>Clear chat</button>
+            </div>
+            <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions">
+              <!-- Shown when the chat can't start (JavaScript off, or a very old browser). chat-ui.js removes it. -->
+              <div class="msg msg-note" id="no-script">
+                <p><strong>The AI coach needs JavaScript</strong> and a current browser (Chrome, Edge, Firefox or Safari from the last few years). Please turn on JavaScript or update your browser, then reload this page.</p>
+                <p>Everything else on this site works without it: read the <a href="index.html#rules">rules</a>, <a href="index.html#guidelines">guidelines</a> and <a href="index.html#risks">risks</a>.</p>
+              </div>
+            </div>
+            <div class="examples" id="examples" hidden>
+              <p class="examples-label" id="examples-label">Try one:</p>
+              <div class="example-row" role="group" aria-labelledby="examples-label"></div>
+            </div>
+            <form class="chat-form" id="chat-form" autocomplete="off" hidden>
+              <label for="chat-input" class="sr-only">Your message</label>
+              <textarea id="chat-input" name="message" rows="3" maxlength="2000" placeholder="Ask about coding, science or AI…" required></textarea>
+              <div class="form-row">
+                <p class="counter" id="counter" aria-live="polite">0 / 2000</p>
+                <div class="form-actions">
+                  <button type="button" class="btn btn-secondary btn-small" id="stop-btn" hidden>Stop</button>
+                  <button type="submit" class="btn btn-primary btn-small" id="send-btn">Send</button>
+                </div>
+              </div>
+            </form>
+          </section>
+          <p class="fineprint">Answers come from AI models by Anthropic: the fast model for simple questions, the advanced model for harder ones. To get an answer, your messages go through this site's server to Anthropic's API. This site keeps no chat logs: the conversation lives only in this tab and is gone when you clear it or close the page. Limit: 40 AI answers per day from each internet connection (IP address).</p>
+        </div>
+
+        <aside class="chat-side" aria-labelledby="side-title">
+          <h2 id="side-title">What the coach does</h2>
+          <ul class="does">
+            <li><strong>Answers concepts directly</strong>, defining jargon the first time.</li>
+            <li><strong>Gives hints first</strong> on homework, so you do the learning (<a href="index.html#R11">R11</a>).</li>
+            <li><strong>Asks up to 3 questions</strong> when a complex task is unclear (<a href="index.html#R1">R1</a>).</li>
+            <li><strong>Structures code answers</strong>: assumptions, code, a test, how to verify, risks (<a href="index.html#R4">R4</a>, <a href="index.html#R5">R5</a>).</li>
+            <li><strong>Shows the rules it used</strong> under each answer.</li>
+            <li><strong>Never claims it ran your code.</strong> It can't run code; you check it (<a href="index.html#R5">R5</a>).</li>
+          </ul>
+          <h2>If the AI is unavailable</h2>
+          <p class="small">The page says so. Students can switch to practice mode: a built-in tutor with maths and science problems that asks for your thinking first.</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="evolve-logo" href="index.html" aria-label="Evolve AI home">
+          <svg class="evolve-logo__mark" viewBox="-140 -80 280 160" aria-hidden="true" focusable="false">
+            <path class="evolve-v evolve-v--lt" d="M-22 -65 L-126 0 L-22 65"/>
+            <path class="evolve-v evolve-v--gt" d="M22 -65 L126 0 L22 65"/>
+          </svg>
+          <span class="evolve-logo__word" aria-hidden="true">evolve<span class="evolve-logo__ai">AI</span></span>
+        </a>
+        <p>Best practices for AI-assisted research code.</p>
+      </div>
+      <div>
+        <h2>Site</h2>
+        <ul>
+          <li><a href="index.html#sources">Sources</a></li>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="https://github.com/AIBestPractices/Evolve-AI">GitHub repository</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Feedback</h2>
+        <ul>
+          <li><a href="https://github.com/AIBestPractices/Evolve-AI/issues">Report a problem or suggest a change</a></li>
+        </ul>
+        <p>Last reviewed: <time datetime="2026-12-01">1 December 2026</time></p>
+      </div>
+      <div>
+        <h2>License</h2>
+        <p>Code: MIT. Written content: CC BY 4.0. See <a href="https://github.com/AIBestPractices/Evolve-AI/blob/main/LICENSE">LICENSE</a>.</p>
+        <p class="footer-theme"><button type="button" class="theme-toggle" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg><span class="toggle-text" aria-hidden="true">Dark mode</span></button></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

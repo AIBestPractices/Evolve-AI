@@ -519,3 +519,55 @@ Cloudflare details were checked against Cloudflare's docs:
 Worker log lines were only `chat failed 401 setup`. No answers from the real model were tested: that needs the real key and costs money. Run `node scripts/live-check.mjs` against `wrangler dev` with the real key before deploying (section 19 will record it).
 
 Not verified: whether streaming a long the advanced model answer through the SDK stays within the Workers Free plan's 10 ms CPU limit per request. If the dashboard shows "exceeded CPU" errors after deploying, the Workers Paid plan raises that limit.
+
+## 18. Chat page (2026-12-01, branch `feat/best-practices-site`)
+
+New `chat.html` ("Rules in action: the AI coach") with `chat-ui.js` (streaming client) and `render.js` (safe markdown). `script.js` was removed. The practice tutor's wording "think-first rule" became "explain-first rule". `config.js` now points at the new Worker (`evolve-ai-chat`), which is not deployed yet.
+
+**Unit tests: 173 of 173 pass.**
+- New `tests/chat.test.js` (18 tests):
+  - the renderer builds headings, lists and code blocks;
+  - an unclosed fence while streaming runs to the end;
+  - underscores in names survive;
+  - HTML, script and `javascript:` links in model output stay text, and no element outside a safe set is ever created;
+  - `render.js` and `chat-ui.js` contain no `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `eval` or `new Function`;
+  - the Server-Sent Events parser handles partial and malformed events;
+  - every limit and error status has a plain message;
+  - rule titles and audiences match the homepage and the Worker;
+  - `chat.html`'s Content-Security-Policy allows only itself and the Worker in `config.js`;
+  - the header, footer, warning, no-JavaScript note and message box are present, with no old names.
+- `tests/tutor.test.js`: the browser-syntax test now checks `chat-ui.js`, `render.js`, `site.js` and `theme.js` instead of the removed `script.js`, and the injection test expects "explain-first rule".
+- `tests/site.test.js` now also checks `chat.html` and the new scripts for placeholders and old names. The old username may appear only as the Cloudflare subdomain in the Worker's address.
+
+**Browser checks** with Playwright (Chromium, Firefox, WebKit) against the local site and a mock Worker that speaks the same streaming contract (`config.js` rewritten in the browser to point at it): **170 of 170 pass.**
+
+At 390 and 1280 px, light and dark:
+- no sideways scrolling;
+- `?audience=student` preselects Student;
+- the header button is marked as the current page;
+- the reply streams in, shows "R4" and "R5" chips linking to the rules and names the model;
+- the request carries the audience;
+- no JavaScript errors.
+
+Behaviour, in each engine:
+- code answers render as headings, a code block and lists;
+- hostile model output (`<script>`, `<img onerror>`, a `javascript:` link) shows as text and runs nothing;
+- Stop ends the answer and marks it incomplete;
+- a failed answer keeps the partial text, says what went wrong, and offers Retry and (for students) practice mode;
+- Retry resends the same question;
+- the daily limit gives a plain message with no Retry;
+- Clear needs a second click and starts a fresh history;
+- Shift+Enter adds a line and Enter sends;
+- the character counter works;
+- changing the audience updates the address;
+- with the Worker unreachable the page says so, and practice mode works without giving away the answer;
+- practice mode is offered only to students.
+
+Copy was checked in Chromium only, where Playwright can grant clipboard access: it copies the answer's markdown. In Firefox and WebKit the button falls back to selecting the text, which was not tested.
+
+With JavaScript off, the chat page explains that the coach needs JavaScript and links to the rules, guidelines and risks; the form stays hidden. The homepage checks were rerun after these changes: 107 of 107 pass.
+
+Found and fixed:
+- a repaint queued during streaming could wipe the "Stopped" or error note added at the end;
+- `__name__` was rendered as bold, eating the underscores;
+- `.btn { display: inline-flex }` overrode the `hidden` attribute, so hidden buttons (Stop, "Clear all ticks", the theme toggle without JavaScript) still showed. A global `[hidden] { display: none !important }` rule now wins.

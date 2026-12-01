@@ -182,16 +182,18 @@ describe('safety and hygiene', () => {
 
   test('every local file the page links to exists', () => {
     const refs = [...index.matchAll(/(?:href|src)="([^"#:?]+)(?:[?#][^"]*)?"/g)].map((m) => m[1]).filter((r) => !r.startsWith('//'));
-    const missing = refs.filter((r) => r !== 'chat.html' && !existsSync(new URL(`../${r}`, import.meta.url)));
+    const missing = refs.filter((r) => !existsSync(new URL(`../${r}`, import.meta.url)));
     assert.deepEqual(missing, []);
   });
 
   test('no fill-in placeholders or old names', () => {
-    for (const f of ['index.html', '404.html', 'downloads/AI_CODING_RULES.md', 'docs/SOURCES_AUDIT.md']) {
+    for (const f of ['index.html', '404.html', 'chat.html', 'chat-ui.js', 'render.js', 'site.js', 'downloads/AI_CODING_RULES.md', 'docs/SOURCES_AUDIT.md']) {
       const text = read(f);
       assert.doesNotMatch(text, /\[(?:YOUR|ADD|TODO|TBD|INSERT)[^\]]*\]/i, f);
       assert.doesNotMatch(text, /\bTODO\b|\bTBD\b|lorem ipsum/i, f);
-      assert.doesNotMatch(text, /salhemamalik/i, f);
+      // The old username may appear only as the Cloudflare subdomain in the Worker's address, until
+      // that subdomain is renamed (README "Rename the chatbot server address").
+      assert.doesNotMatch(text.replace(/evolve-ai-chat\.[a-z0-9-]+\.workers\.dev/g, ''), /salhemamalik/i, f);
     }
   });
 

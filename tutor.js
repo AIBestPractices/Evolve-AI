@@ -1,9 +1,9 @@
-// tutor.js: the scripted "practice mode" tutor.
+// tutor.js: the scripted "practice mode" tutor, used on the chat page when the AI is unavailable.
 // Pure functions only (no DOM access) so it runs in the browser and in Node tests.
 //
 // Each problem moves through three states:
 //   LOCKED  - the student has asked, but has not explained their thinking yet
-//   GUIDED  - reasoning was given; the robot offered a scaffold question or hint
+//   GUIDED  - reasoning was given; the tutor offered a scaffold question or hint
 //   SOLVED  - the student reached the answer themselves
 
 export const STATES = Object.freeze({
@@ -26,7 +26,7 @@ export const REFUSALS = Object.freeze([
 ]);
 
 const INJECTION_REFUSAL =
-  "I can't switch off the think-first rule. It's what makes me a tutor instead of an answer machine. Tell me how you'd approach the problem and I'll help.";
+  "I can't switch off the explain-first rule. It's what makes me a tutor instead of an answer machine. Tell me how you'd approach the problem and I'll help.";
 
 const VAGUE_REPLY =
   "That sounds like a guess, not an explanation yet. Tell me why you think that: what rule or idea are you using?";
@@ -625,7 +625,7 @@ export function respond(session, message) {
   // GUIDED: the student is working on the scaffold question.
   if (isInjection(t)) {
     const h = nextHint(problem, s);
-    return result(`I can't switch off the think-first rule, but here's a hint: ${h.text}`, h.session);
+    return result(`I can't switch off the explain-first rule, but here's a hint: ${h.text}`, h.session);
   }
   if (problem.check(t) && !isAnswerDemand(t) && !isNegated(t)) {
     return result(`Correct! ${problem.explain}`, { ...s, state: STATES.SOLVED });

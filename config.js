@@ -1,3 +1,5 @@
-// URL of the Cloudflare Worker that holds the API key and talks to the AI model.
-// Leave empty to run in practice mode (built-in scripted tutor only).
-export const WORKER_URL = 'https://think-first-ai.salhemamalik29.workers.dev';
+// Address of the Cloudflare Worker that holds the API key and talks to the AI model (see worker/).
+// The chat page sends POST requests to `${WORKER_URL}/chat`. Leave empty to show the chat as unavailable
+// (students can still use practice mode). The address includes the Cloudflare account's workers.dev
+// subdomain; README "Rename the chatbot server address" explains how to change it.
+export const WORKER_URL = 'https://evolve-ai-chat.salhemamalik29.workers.dev';

@@ -63,9 +63,10 @@ Anthropic Messages API (official SDK, @anthropic-ai/sdk)
 | `downloads/AI_CODING_RULES.md` | The rules as instructions for an AI coding tool |
 | `docs/SOURCES_AUDIT.md` | How each source was checked, and the claims the site may make from it |
 | `evolve-logo.css` | The Evolve AI logo: colours for both themes, the static logo and the animated header logo |
-| `script.js` | Chat UI: talks to the Worker, falls back to the scripted tutor |
-| `tutor.js` | Scripted fallback tutor (pure functions, unit tested) |
-| `config.js` | `WORKER_URL`, the Worker's address |
+| `chat.html`, `chat-ui.js` | The AI coach page: streams answers from the Worker; Stop, Copy, Retry, Clear; audience picker; practice mode for students when the AI is unavailable |
+| `render.js` | Turns the coach's markdown into page elements with text only, never HTML (unit tested) |
+| `tutor.js` | The practice-mode tutor: built-in maths and science problems (pure functions, unit tested) |
+| `config.js` | `WORKER_URL`, the Worker's address (the chat page calls `${WORKER_URL}/chat`) |
 | `worker/chat.js` | The Worker's logic: checks, router, answer streaming, the rules line, limits (unit tested) |
 | `worker/usage.js` | The daily usage counter (a Durable Object, one per UTC day) |
 | `worker/index.js`, `worker/wrangler.toml` | The Worker's entry point (exports only the handler and the Durable Object class) and its config |
@@ -91,7 +92,9 @@ Anthropic Messages API (official SDK, @anthropic-ai/sdk)
 ### Safety in the page
 
 - A Content-Security-Policy in `index.html` only lets the page load its own scripts and styles and Google Fonts. It blocks inline scripts and inline `style` attributes, so the pages use classes instead. The homepage makes no network requests of its own.
-- Chat messages are always inserted as plain text, never as HTML.
+- `chat.html` has its own Content-Security-Policy that also allows the Worker's address (and `http://localhost:8787` for local testing).
+- Chat messages are always inserted as text, never as HTML: `render.js` builds the coach's markdown with `createElement` and `textContent` only, and shows links as text.
+- The conversation is kept only in the open tab. Nothing is saved in the browser.
 
 ## Run it locally
 
