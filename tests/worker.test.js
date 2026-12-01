@@ -483,7 +483,8 @@ describe('Worker files', () => {
   });
 
   test('wrangler.toml: new Worker name, SQLite Durable Object, 60-second rate limit, no secrets', () => {
-    const toml = readFileSync(new URL('../worker/wrangler.toml', import.meta.url), 'utf8');
+    // Git on Windows may check the file out with CRLF line endings; the checks below match LF.
+    const toml = readFileSync(new URL('../worker/wrangler.toml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     assert.match(toml, /^name = "evolve-ai-chat"$/m);
     assert.match(toml, /\[\[durable_objects\.bindings\]\]\nname = "USAGE"\nclass_name = "UsageCounter"/);
     assert.match(toml, /\[exports\.UsageCounter\]\ntype = "durable-object"\nstorage = "sqlite"/);
