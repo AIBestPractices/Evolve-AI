@@ -220,6 +220,10 @@ Instead of a new subdomain, you can serve the Worker from a custom domain that i
 
 The repository has already been renamed to `Evolve-AI`. To rename it again, use Settings → General → Repository name on GitHub. The site address changes with it, and old site addresses stop working; GitHub only redirects repository links. The 404 page finds the site root from whatever the repository is called.
 
+## Author
+
+Evolve AI is designed, written and maintained by [AIBestPractices](https://github.com/AIBestPractices).
+
 ## License
 
 Code is under the MIT License. Written content (the site's text, the rules file and the docs) is under CC BY 4.0. See [LICENSE](LICENSE). The sources cited on the site keep their own licenses, and none of them endorse Evolve AI.

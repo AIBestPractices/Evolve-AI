@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "description": "Evolve AI: evidence-based best practices for AI-assisted research code, with an AI coach.",
+  "author": "AIBestPractices (https://github.com/AIBestPractices)",
   "scripts": {
     "test": "node --test tests/"
   },
