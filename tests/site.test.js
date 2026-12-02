@@ -164,7 +164,6 @@ describe('page structure', () => {
     assert.match(index, /<a class="btn btn-primary" href="downloads\/AI_CODING_RULES.md" download>/);
     const md = read('downloads/AI_CODING_RULES.md');
     for (let i = 1; i <= 11; i += 1) assert.match(md, new RegExp(`\\(R${i}\\)`), `R${i}`);
-    assert.match(md, /AGENTS.md/);
     assert.match(md, /AGENTS\.md/);
   });
 });

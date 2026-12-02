@@ -7,15 +7,17 @@ import {
   handleRequest, validateBody, trimHistory, createRateLimiter, recordUsage, dailyLimits, hashIp, dayKey,
   transcriptFor, parseRoute, fallbackRoute, chooseModel, createRulesFilter, parseRules, answerRequest,
   isAllowedOrigin, SYSTEM_PROMPT, ROUTER_PROMPT, MAX_CHARS, ANSWER_HISTORY, ROUTER_HISTORY,
-  SIMPLE_MODEL, COMPLEX_MODEL, ROUTER_MODEL, FALLBACK_BETA, ERROR_MESSAGES,
+  FAST, ADVANCED, FALLBACK_BETA, ERROR_MESSAGES,
 } from '../worker/chat.js';
 
 const ORIGIN = 'https://student.github.io';
-const ENV = { ANTHROPIC_API_KEY: 'test-key-not-real', ALLOWED_ORIGINS: ORIGIN };
+const FAST_ID = 'test-fast-model';
+const ADVANCED_ID = 'test-advanced-model';
+const ENV = { ANTHROPIC_API_KEY: 'test-key-not-real', FAST_MODEL: FAST_ID, ADVANCED_MODEL: ADVANCED_ID, ALLOWED_ORIGINS: ORIGIN };
 
 // ----- Mock Anthropic API -----
 
-function message(text, { stop = 'end_turn', model = ROUTER_MODEL } = {}) {
+function message(text, { stop = 'end_turn', model = FAST_ID } = {}) {
   return {
     id: 'msg_test', type: 'message', role: 'assistant', model,
     content: [{ type: 'text', text }], stop_reason: stop, stop_sequence: null,
@@ -23,7 +25,7 @@ function message(text, { stop = 'end_turn', model = ROUTER_MODEL } = {}) {
   };
 }
 
-function sseResponse(chunks, { stop = 'end_turn', model = SIMPLE_MODEL } = {}) {
+function sseResponse(chunks, { stop = 'end_turn', model = FAST_ID } = {}) {
   const ev = (type, data) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
   const body = [
     ev('message_start', { message: { id: 'msg_s', type: 'message', role: 'assistant', model, content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 10, output_tokens: 1 } } }),
@@ -100,8 +102,7 @@ describe('chat: streaming answers', () => {
     await (await handleRequest(chatRequest(ask('Hi')), ENV, { ...allowAll, fetchFn: api.fetchFn })).text();
     const [r] = api.router();
     assert.match(r.url, /\/v1\/messages$/);
-    assert.equal(r.body.model, ROUTER_MODEL);
-    assert.equal(r.body.model, 'fast-model');
+    assert.equal(r.body.model, FAST_ID);
     assert.deepEqual(r.body.thinking, { type: 'disabled' });
     assert.equal(r.body.output_config.effort, 'low');
     assert.equal(r.body.output_config.format.type, 'json_schema');
@@ -119,8 +120,7 @@ describe('chat: streaming answers', () => {
     await (await handleRequest(chatRequest(ask('Hi'), { audience: 'student' }), ENV, { ...allowAll, fetchFn: api.fetchFn })).text();
     const [a] = api.answers();
     assert.match(a.url, /\/v1\/messages$/);
-    assert.equal(a.body.model, SIMPLE_MODEL);
-    assert.equal(a.body.model, 'fast-model');
+    assert.equal(a.body.model, FAST_ID);
     assert.equal(a.body.stream, true);
     assert.deepEqual(a.body.thinking, { type: 'disabled' });
     assert.deepEqual(a.body.output_config, { effort: 'low' });
@@ -136,28 +136,27 @@ describe('chat: streaming answers', () => {
     const api = fakeApi({ route: { route: 'code', complexity: 'complex' }, answer: ['## Assumptions\n…\nRules used: R4'] });
     const evs = await events(await handleRequest(chatRequest(ask('Debug my pipeline')), ENV, { ...allowAll, fetchFn: api.fetchFn }));
     const [a] = api.answers();
-    assert.equal(a.body.model, COMPLEX_MODEL);
-    assert.equal(a.body.model, 'advanced-model');
+    assert.equal(a.body.model, ADVANCED_ID);
     assert.match(a.headers.get('anthropic-beta'), new RegExp(FALLBACK_BETA));
     assert.equal(a.body.fallbacks, 'default');
-    assert.equal(a.body.thinking, undefined, 'advanced model 5.5 rejects thinking: disabled; adaptive is the default');
+    assert.equal(a.body.thinking, undefined, 'the advanced model rejects thinking: disabled; adaptive is the default');
     assert.deepEqual(a.body.output_config, { effort: 'medium' });
     assert.equal(a.body.max_tokens, 8000);
     assert.equal(a.body.betas, undefined, 'betas go in the header, not the body');
     assert.deepEqual(evs[0].data, { model: 'advanced', route: 'code' });
   });
 
-  test('complex non-code requests on advanced model use low effort', () => {
-    assert.deepEqual(answerRequest(COMPLEX_MODEL, { route: 'concept', complexity: 'complex' }, 'other', ask('x')).output_config, { effort: 'low' });
+  test('complex non-code requests on the advanced model use low effort', () => {
+    assert.deepEqual(answerRequest(ADVANCED, { route: 'concept', complexity: 'complex' }, 'other', ask('x'), ADVANCED_ID).output_config, { effort: 'low' });
   });
 
-  test('model choice: complex goes to advanced model, simple and off-topic to fast model', () => {
-    assert.equal(chooseModel({ route: 'code', complexity: 'complex' }), COMPLEX_MODEL);
-    assert.equal(chooseModel({ route: 'homework', complexity: 'simple' }), SIMPLE_MODEL);
-    assert.equal(chooseModel({ route: 'off_topic', complexity: 'complex' }), SIMPLE_MODEL);
+  test('model choice: complex goes to the advanced model, simple and off-topic to the fast one', () => {
+    assert.equal(chooseModel({ route: 'code', complexity: 'complex' }), ADVANCED);
+    assert.equal(chooseModel({ route: 'homework', complexity: 'simple' }), FAST);
+    assert.equal(chooseModel({ route: 'off_topic', complexity: 'complex' }), FAST);
   });
 
-  test('unusable router output falls back: short messages to fast model, long ones to advanced model', async () => {
+  test('unusable router output falls back: short messages to the fast model, long ones to the advanced model', async () => {
     assert.deepEqual(parseRoute('{"route":"code","complexity":"complex"}', ask('x')), { route: 'code', complexity: 'complex', fallback: false });
     for (const bad of ['', 'not json', '{"route":"poem","complexity":"simple"}', '{"route":"code"}', '{"route":"code","complexity":"huge"}']) {
       assert.equal(parseRoute(bad, ask('short')).fallback, true, bad);
@@ -167,7 +166,7 @@ describe('chat: streaming answers', () => {
     const api = fakeApi({ route: 'garbage' });
     const evs = await events(await handleRequest(chatRequest(ask('Hi')), ENV, { ...allowAll, fetchFn: api.fetchFn }));
     assert.equal(evs[evs.length - 1].ev, 'done');
-    assert.equal(api.answers()[0].body.model, SIMPLE_MODEL);
+    assert.equal(api.answers()[0].body.model, FAST_ID);
   });
 
   test('a router outage does not stop the chat: the answer still streams', async () => {
@@ -383,6 +382,18 @@ describe('request validation', () => {
     const res = await handleRequest(chatRequest(ask('x')), { ALLOWED_ORIGINS: ORIGIN }, { limiter: () => true, daily });
     assert.equal(res.status, 503);
     assert.equal(daily.mock.callCount(), 0);
+  });
+
+  test('missing model settings return 503 "setup" before any model call', async () => {
+    for (const drop of ['FAST_MODEL', 'ADVANCED_MODEL']) {
+      const env = { ...ENV };
+      delete env[drop];
+      const api = fakeApi();
+      const res = await handleRequest(chatRequest(ask('x')), env, { ...allowAll, fetchFn: api.fetchFn });
+      assert.equal(res.status, 503, drop);
+      assert.equal((await res.json()).reason, 'setup');
+      assert.equal(api.calls.length, 0);
+    }
   });
 });
 

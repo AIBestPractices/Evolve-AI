@@ -38,6 +38,8 @@ class_name = "UsageCounter"
 type = "durable-object"
 storage = "sqlite"
 
-# The API key is a secret, never stored here:
+# The API key and the model IDs are secrets, never stored here:
 #   npx wrangler secret put ANTHROPIC_API_KEY
-# For local `wrangler dev`, put it in worker/.dev.vars (gitignored).
+#   npx wrangler secret put FAST_MODEL
+#   npx wrangler secret put ADVANCED_MODEL
+# For local `wrangler dev`, put them in worker/.dev.vars (gitignored).

@@ -30,7 +30,7 @@ The page adds:
    - the origin;
    - the per-minute limit (20 per IP);
    - size and shape;
-   - the API key is set;
+   - the API key and model settings (`FAST_MODEL`, `ADVANCED_MODEL`) are set;
    - the daily limits.
 
    The daily limits run last so that rejected requests don't use them up.
@@ -40,23 +40,23 @@ The page adds:
    - the answer model sees the last 12 messages;
    - the system prompt is cached, and a second system block adds the audience and route notes.
 5. **Rules line** (`createRulesFilter`): the model ends with `Rules used: R4, R5`. The Worker holds back any line that could be that line, removes it, and sends the ids in the `done` event. Lines that only start like it ("Rules of thumb…") pass straight through.
-6. **Page:** renders the streamed markdown with `render.js`, which uses text only and never HTML. Then it adds the rule chips, the model name, Copy and Retry.
+6. **Page:** renders the streamed markdown with `render.js`, which uses text only and never HTML. Then it adds the rule chips, which model tier answered (fast or advanced), Copy and Retry.
 
 ## Model settings
 
 These follow Anthropic's API reference as checked on 1 December 2026. Re-check them when you change models.
 
-| Call | Model | Settings |
+| Call | Model (Worker secret) | Settings |
 |---|---|---|
-| Router | `fast-model` | `thinking: {type: "disabled"}`, effort `low`, JSON schema output, `max_tokens` 100 |
-| Simple answer | `fast-model` | `thinking: {type: "disabled"}`, effort `low`, `max_tokens` 2000; no `fallbacks` (this model has no server-side fallback) |
-| Complex answer | `advanced-model` | adaptive thinking (no `thinking` field; `disabled` is rejected on this model), effort `low`, or `medium` for code; `max_tokens` 8000 (thinking counts toward it); `fallbacks: "default"` with the `server-side-fallback-2026-07-01` beta |
+| Router | `FAST_MODEL` | `thinking: {type: "disabled"}`, effort `low`, JSON schema output, `max_tokens` 100 |
+| Simple answer | `FAST_MODEL` | `thinking: {type: "disabled"}`, effort `low`, `max_tokens` 2000; no `fallbacks` (this model has no server-side fallback) |
+| Complex answer | `ADVANCED_MODEL` | adaptive thinking (no `thinking` field; `disabled` is rejected on this model), effort `low`, or `medium` for code; `max_tokens` 8000 (thinking counts toward it); `fallbacks: "default"` with the `server-side-fallback-2026-07-01` beta |
 
 The SDK sends API version `2026-10-21`, which rejects `temperature`, `top_p` and `top_k`, so none are sent.
 
 ## Common changes
 
-**Change a model or its settings.** Edit the constants at the top of `worker/chat.js` (`ROUTER_MODEL`, `SIMPLE_MODEL`, `COMPLEX_MODEL`, the `*_MAX_TOKENS` values) and `answerRequest`. Check the new model's rules for thinking, effort and fallbacks in Anthropic's documentation first. Update the model names shown on the page (`chat-ui.js`, the fine print in `chat.html`) and the tests in `tests/worker.test.js`.
+**Change a model or its settings.** The model IDs are Worker secrets: run `npx wrangler secret put FAST_MODEL` or `npx wrangler secret put ADVANCED_MODEL` in `worker/` and enter the new ID. The fast model also runs the router. Before switching, check the new model's rules for thinking, effort and fallbacks in Anthropic's documentation; if they differ, edit `runRouter`, `answerRequest` and the `*_MAX_TOKENS` constants at the top of `worker/chat.js`, and the tests in `tests/worker.test.js`.
 
 **Change how the coach answers.** Edit `SYSTEM_PROMPT`. Keep the final "Rules used" instruction exactly as it is: the Worker relies on it. Then:
 1. run `node --test tests/`;
@@ -85,7 +85,7 @@ The page shows a plain message for each case:
 
 | Reason | What it means | What to check |
 |---|---|---|
-| `setup` | The API rejected the request (often a missing or wrong key) | `npx wrangler secret put ANTHROPIC_API_KEY`; the Anthropic Console |
+| `setup` | The API rejected the request (often a missing or wrong key), or `FAST_MODEL` or `ADVANCED_MODEL` is not set | `npx wrangler secret put ANTHROPIC_API_KEY` (or `FAST_MODEL`, `ADVANCED_MODEL`); the Anthropic Console |
 | `busy` | Anthropic is overloaded or rate-limited (429 or 529) | Your API rate limits; try again later |
 | `timeout` | The answer took over 90 seconds, or the router over 8 | Usually transient |
 | `unreachable` | The Worker could not reach the API, or the page could not reach the Worker | `WORKER_URL`, the `chat.html` Content-Security-Policy, the Worker's status |

@@ -36,8 +36,8 @@ Browser (static site on GitHub Pages)
    ▼
 Cloudflare Worker "evolve-ai-chat" (holds the API key as a secret)
    │  0. checks: origin, 20 a minute per IP, size and shape, daily limits (Durable Object)
-   │  1. router: the fast model → {"route", "complexity"}   (bad output → safe default)
-   │  2. answer: simple → the fast model, complex → the advanced model, streamed
+   │  1. router: fast model → {"route", "complexity"}   (bad output → safe default)
+   │  2. answer: simple → fast model, complex → advanced model, streamed
    ▼
 Anthropic Messages API (official SDK, @anthropic-ai/sdk)
    │
@@ -45,9 +45,9 @@ Anthropic Messages API (official SDK, @anthropic-ai/sdk)
 ```
 
 - **GitHub Pages** hosts the site. Pages is static and can't keep secrets, so the site never holds the API key.
-- **The Cloudflare Worker** (`worker/`) holds the key and calls the AI model through the official Anthropic SDK.
+- **The Cloudflare Worker** (`worker/`) holds the key and calls the model API through the official Anthropic SDK.
   - A short router call on the fast model sorts each message: concept, homework, code, clarify or off-topic, and simple or complex.
-  - Complex requests are answered by the advanced model, everything else by the fast model.
+  - Complex requests are answered by the advanced model, everything else by the fast model. The model IDs are Worker secrets (`FAST_MODEL`, `ADVANCED_MODEL`), set when you deploy; they are not stored in this repository.
   - The answer streams back as it is written. The model ends each reply with a "Rules used" line; the Worker removes it from the text and sends the rule ids separately, and the page shows them as links to the rules.
   - How the coach behaves, and how to change it: [docs/CHAT_GUIDE.md](docs/CHAT_GUIDE.md).
 
@@ -112,16 +112,16 @@ The logo is two V letters that turn into code brackets: the left V rotates into 
 ## Safety and privacy
 
 **In the Worker:**
-- **The API key** is a Cloudflare secret (`ANTHROPIC_API_KEY`). It is not in this repository, the browser or the logs.
+- **The API key** is a Cloudflare secret (`ANTHROPIC_API_KEY`). It is not in this repository, the browser or the logs. The model IDs are secrets too (`FAST_MODEL`, `ADVANCED_MODEL`); without them the Worker answers "not configured".
 - **CORS** only allows `https://aibestpractices.github.io` (plus `http://localhost:*` when `ALLOW_LOCALHOST=true` is set in `worker/.dev.vars` for local testing). CORS stops other websites from using the Worker in a browser, but it is not a password: a script can send any `Origin` header. The limits below and your Anthropic spend limit are what cap the cost.
 - **Size limits:** each user message is capped at 2,000 characters, and a request at 40 messages and 96 KB. The answer model reads the last 12 messages and the router the last 6. Earlier replies sent back as history are truncated, never rejected.
-- **Output caps:** 2,000 tokens for the fast model answers and 8,000 for the advanced model (its thinking counts toward this). A reply cut off by the cap is marked as cut off.
+- **Output caps:** 2,000 tokens for fast-model answers and 8,000 for advanced-model answers (thinking counts toward this). A reply cut off by the cap is marked as cut off.
 - **Per minute:** 20 requests per IP. Each request must pass an exact in-memory count (within one Worker instance) and Cloudflare's rate limiting binding (`RATE_LIMITER`, which spans instances but is approximate).
 - **Per day:** 40 AI answers per IP and 1,500 for the whole site per UTC day (`DAILY_LIMIT_PER_IP` and `DAILY_LIMIT_TOTAL` in `wrangler.toml`).
   - They are counted in a SQLite-backed Durable Object, one per day. It stores a SHA-256 hash of the IP and the date, never the raw IP, and deletes its counts two days later.
   - If the counter can't be reached, the Worker does not call the model.
 - **Deadlines:** 8 seconds for the router and 90 seconds for the whole answer. If the browser disconnects (for example the Stop button), the Worker stops the model call.
-- **Refusals** reach the page as an `error` event with reason `refused`. the advanced model requests use server-side fallback (`fallbacks: "default"`), which retries some declines on another model; the fast model has none.
+- **Refusals** reach the page as an `error` event with reason `refused`. Advanced-model requests use server-side fallback (`fallbacks: "default"`), which retries some declines on another model; the fast model has none.
 - **Model failures** become an `error` event with a short reason (`timeout`, `unreachable`, `busy`, `setup`, `upstream`) and a plain message. The Worker never sends the API's own error details or the key.
 - **No chat logs.** The Worker's own log lines hold only an error status and reason, never messages, IPs or keys. Cloudflare also records basic request details (time, status, duration) in its dashboard.
 
@@ -132,19 +132,19 @@ The logo is two V letters that turn into code brackets: the left V rotates into 
 
 ## Cost
 
-These are estimates, not measurements. They use Anthropic's list prices per million tokens, checked on 1 December 2026 on [Anthropic's pricing page](https://www.anthropic.com/pricing); check it again before you rely on them:
-- the fast model: $0.10 input, $0.50 output, for prompts up to 100K tokens.
-- the advanced model: $2 input, $10 output.
+These are estimates, not measurements. They use Anthropic's list prices per million tokens, checked on 1 December 2026 on Anthropic's pricing page; check it again before you rely on them:
+- Fast model: $0.10 input, $0.50 output, for prompts up to 100K tokens.
+- Advanced model: $2 input, $10 output.
 
 | Call | Assumed size | Cost per call |
 |---|---|---|
-| Router (the fast model) | about 1,200 input and 20 output tokens | about $0.0001 |
-| Simple answer (the fast model) | about 2,000 input and 500 output tokens | about $0.0005 |
-| Complex answer (the advanced model) | about 2,000 input and 2,000 output tokens, including thinking | about $0.02 |
+| Router (fast model) | about 1,200 input and 20 output tokens | about $0.0001 |
+| Simple answer (fast model) | about 2,000 input and 500 output tokens | about $0.0005 |
+| Complex answer (advanced model) | about 2,000 input and 2,000 output tokens, including thinking | about $0.02 |
 | Longest complex answer | 2,000 input and 8,000 output tokens (the cap) | about $0.08 |
 
 - If 70% of answers are simple, a message costs about **$0.007** on average, including the router.
-- At the daily caps, one IP (40 answers) costs about $0.30 a day. The whole site at its 1,500-answer cap costs about $11 a day with that mix. If every answer were the longest advanced model answer, it would cost about $125.
+- At the daily caps, one IP (40 answers) costs about $0.30 a day. The whole site at its 1,500-answer cap costs about $11 a day with that mix. If every answer were the longest advanced-model answer, it would cost about $125.
 - Prompt caching of the system prompt lowers input costs, so real costs should come in lower.
 
 **Set a monthly spend limit** on your Anthropic account (Console → Settings → Limits). It is the real safety net. To spend less, lower `DAILY_LIMIT_TOTAL` in `worker/wrangler.toml`.
@@ -160,7 +160,7 @@ npx serve .       # or any static server; the site works without the Worker
 
 To run the Worker locally with the real model (this spends real API credit):
 
-1. Create `worker/.dev.vars` (it is gitignored). Put your Anthropic API key after `ANTHROPIC_API_KEY=` on the first line, and `ALLOW_LOCALHOST=true` on the second.
+1. Create `worker/.dev.vars` (it is gitignored) with four lines: `ANTHROPIC_API_KEY=` followed by your Anthropic API key, `FAST_MODEL=` and `ADVANCED_MODEL=` followed by the model IDs to use (see [docs/CHAT_GUIDE.md](docs/CHAT_GUIDE.md)), and `ALLOW_LOCALHOST=true`.
 2. Run `cd worker` and then `npx wrangler dev`. The Worker runs at `http://localhost:8787` with a local Durable Object.
 3. In `config.js`, set `WORKER_URL` to `http://localhost:8787` while testing. Don't commit that change.
 4. Optional: run `node scripts/live-check.mjs` to send scripted conversations through it and print a report.
@@ -193,6 +193,8 @@ Deploy the Worker first, then the site, so the live chat never points at a Worke
    npx wrangler login                          # once
    npx wrangler deploy                         # creates evolve-ai-chat; prints its *.workers.dev address
    npx wrangler secret put ANTHROPIC_API_KEY   # paste the key when prompted
+   npx wrangler secret put FAST_MODEL          # the model ID for the router and simple answers
+   npx wrangler secret put ADVANCED_MODEL      # the model ID for complex answers
    ```
    If the printed address differs from `WORKER_URL` in `config.js`, update `config.js` and the `connect-src` address in `chat.html`'s Content-Security-Policy to match. The tests check the two agree.
 3. **Check the deployed Worker:** run `node scripts/live-check.mjs` followed by the address `wrangler deploy` printed. It sends `Origin: http://localhost:8080`, so either run it with `CHECK_ORIGIN=https://aibestpractices.github.io` or test from the chat page after step 4.

@@ -3,9 +3,10 @@
 //
 // Flow for POST /chat:
 //   1. Checks: allowed origin, per-minute rate limit, size and shape of the request, daily limits.
-//   2. Router: a short the fast model call classifies the latest message
+//   2. Router: a short call to the fast model classifies the latest message
 //      ({route, complexity}). Malformed output falls back to a safe default.
 //   3. Answer: simple questions go to the fast model, harder ones to the advanced model.
+//      The model IDs come from the Worker settings FAST_MODEL and ADVANCED_MODEL.
 //      The reply streams back to the browser as Server-Sent Events: meta, delta..., done (or error).
 //   4. The model ends its reply with a "Rules used: R…" line. The Worker removes that line from
 //      the text and sends the rule ids in the done event instead.
@@ -16,9 +17,9 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 
-export const ROUTER_MODEL = 'fast-model';
-export const SIMPLE_MODEL = 'fast-model';
-export const COMPLEX_MODEL = 'advanced-model';
+// Model tiers. The actual model IDs are Worker settings (FAST_MODEL, ADVANCED_MODEL), not code.
+export const FAST = 'fast';
+export const ADVANCED = 'advanced';
 export const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
 
 export const MAX_CHARS = 2000; // per user message
@@ -285,10 +286,15 @@ export function parseRoute(text, messages) {
   return fallbackRoute(messages);
 }
 
-/** Which model answers: complex requests go to the advanced model; everything else to the fast model. */
+/** Which model tier answers: complex requests go to the advanced model; everything else to the fast one. */
 export function chooseModel(route) {
-  if (route.route === 'off_topic') return SIMPLE_MODEL;
-  return route.complexity === 'complex' ? COMPLEX_MODEL : SIMPLE_MODEL;
+  if (route.route === 'off_topic') return FAST;
+  return route.complexity === 'complex' ? ADVANCED : FAST;
+}
+
+/** The model ID for a tier, from the Worker settings. */
+export function modelId(tier, env) {
+  return tier === ADVANCED ? env.ADVANCED_MODEL : env.FAST_MODEL;
 }
 
 const textOf = (message) => (Array.isArray(message && message.content) ? message.content : [])
@@ -296,11 +302,11 @@ const textOf = (message) => (Array.isArray(message && message.content) ? message
   .map((b) => b.text)
   .join('');
 
-export async function runRouter(client, messages, signal) {
+export async function runRouter(client, messages, signal, model) {
   const history = trimHistory(messages, ROUTER_HISTORY);
   try {
     const message = await client.messages.create({
-      model: ROUTER_MODEL,
+      model,
       max_tokens: ROUTER_MAX_TOKENS,
       thinking: { type: 'disabled' },
       output_config: {
@@ -332,14 +338,14 @@ export async function runRouter(client, messages, signal) {
 // ---------------------------------------------------------------------------
 
 /** The request for the answer model. The base system prompt is cached; the per-request notes follow it. */
-export function answerRequest(model, route, audience, messages) {
+export function answerRequest(tier, route, audience, messages, model) {
   const system = [
     { type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } },
     { type: 'text', text: `${AUDIENCE_NOTES[audience] || AUDIENCE_NOTES.other} ${ROUTE_NOTES[route.route] || ''}`.trim() },
   ];
   const history = trimHistory(messages, ANSWER_HISTORY);
-  if (model === COMPLEX_MODEL) {
-    // the advanced model: thinking can't be disabled; adaptive thinking with an explicit effort.
+  if (tier === ADVANCED) {
+    // Advanced model: thinking can't be disabled; adaptive thinking with an explicit effort.
     // Server-side fallback retries some declined requests on another model.
     return {
       model,
@@ -351,7 +357,7 @@ export function answerRequest(model, route, audience, messages) {
       messages: history,
     };
   }
-  // the fast model: thinking off at low effort for fast chat answers. It has no server-side fallback.
+  // Fast model: thinking off at low effort for fast chat answers. It has no server-side fallback.
   return {
     model,
     max_tokens: SIMPLE_MAX_TOKENS,
@@ -463,13 +469,13 @@ export const sse = (event, data) => `event: ${event}\ndata: ${JSON.stringify(dat
  * Streams one answer as Server-Sent Events into `write`. Never throws: failures become an error event.
  * The model's text is sent as-is (the page renders it safely as text), minus the final rules line.
  */
-export async function streamAnswer(client, { model, route, audience, messages }, write, signal) {
-  const params = answerRequest(model, route, audience, messages);
+export async function streamAnswer(client, { tier, model, route, audience, messages }, write, signal) {
+  const params = answerRequest(tier, route, audience, messages, model);
   const filter = createRulesFilter();
   let sentText = false;
   try {
-    await write(sse('meta', { model: model === COMPLEX_MODEL ? 'advanced' : 'fast', route: route.route }));
-    const stream = model === COMPLEX_MODEL
+    await write(sse('meta', { model: tier, route: route.route }));
+    const stream = tier === ADVANCED
       ? client.beta.messages.stream(params, { signal })
       : client.messages.stream(params, { signal });
     for await (const event of stream) {
@@ -575,7 +581,7 @@ export async function handleRequest(request, env = {}, deps = {}) {
     return json({ error: message }, status, cors);
   }
 
-  if (!env.ANTHROPIC_API_KEY) return json({ error: 'The AI coach is not configured yet.', reason: 'setup' }, 503, cors);
+  if (!env.ANTHROPIC_API_KEY || !env.FAST_MODEL || !env.ADVANCED_MODEL) return json({ error: 'The AI coach is not configured yet.', reason: 'setup' }, 503, cors);
 
   const daily = await checkDaily(ip, env, deps);
   if (!daily.allowed) {
@@ -603,9 +609,9 @@ export async function handleRequest(request, env = {}, deps = {}) {
 
   const work = (async () => {
     try {
-      const route = await runRouter(client, body.messages, routerSignal);
-      const model = chooseModel(route);
-      await streamAnswer(client, { model, route, audience: body.audience, messages: body.messages }, write, controller.signal);
+      const route = await runRouter(client, body.messages, routerSignal, modelId(FAST, env));
+      const tier = chooseModel(route);
+      await streamAnswer(client, { tier, model: modelId(tier, env), route, audience: body.audience, messages: body.messages }, write, controller.signal);
     } catch (err) {
       const e = toModelError(err, controller.signal);
       console.error('chat failed', e.status, e.reason);

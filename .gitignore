@@ -5,3 +5,5 @@ node_modules/
 .dev.vars.*
 .wrangler/
 *.log
+*API KEY*
+*api-key*

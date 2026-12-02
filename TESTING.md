@@ -487,9 +487,9 @@ The Worker was rewritten as the Evolve AI coach. It is a new Worker named `evolv
 It uses the official Anthropic SDK (`@anthropic-ai/sdk` 1.15.0, the repository's first dependency). CI now runs `npm ci` before the tests.
 
 API details were checked against Anthropic's current API reference before writing:
-- the advanced model rejects `thinking: {type: "disabled"}`, so it runs adaptive thinking with an explicit effort (low; medium for code);
-- the fast model accepts `disabled` at low effort and has no server-side fallback;
-- the advanced model takes `fallbacks: "default"` under the `server-side-fallback-2026-07-01` beta;
+- The advanced model rejects `thinking: {type: "disabled"}`, so it runs adaptive thinking with an explicit effort (low; medium for code);
+- The fast model accepts `disabled` at low effort and has no server-side fallback;
+- The advanced model takes `fallbacks: "default"` under the `server-side-fallback-2026-07-01` beta;
 - API version `2026-10-21` rejects `temperature`, so none is sent.
 
 Cloudflare details were checked against Cloudflare's docs:
@@ -499,7 +499,7 @@ Cloudflare details were checked against Cloudflare's docs:
 - `deleteAll()` also deletes the alarm from compatibility date 2026-02-24.
 
 **Unit tests: 155 of 155 pass.** `tests/worker.test.js` was rewritten for the new contract and now has 49 tests (39 before). Its old tests checked the think-first gate and tutor, which no longer exist. The CORS, validation, history-trimming and rate-limit tests were kept and adapted. They now drive the real SDK against a mocked API and check:
-- **Requests sent:** the router's model, structured output and thinking setting; fast model and advanced model request parameters, including the fallback beta header and no `temperature`.
+- **Requests sent:** the router's model, structured output and thinking setting; fast- and advanced-model request parameters, including the fallback beta header and no `temperature`.
 - **Streaming:** the event order; removal of the rules line, including when split across chunks, and with lines that merely start like it.
 - **Failures and limits:** refusals; truncation; API errors mapped to reasons without leaking details, the key or the message text into logs; deadlines; the per-minute, per-IP-daily and site-daily limits; daily limits failing closed; the Durable Object getting a hashed key, not the IP.
 - **Prompt and config:** the system prompt names the 11 rules exactly as the homepage does; the entry module's exports; `wrangler.toml`.
@@ -518,7 +518,7 @@ Cloudflare details were checked against Cloudflare's docs:
 
 Worker log lines were only `chat failed 401 setup`. No answers from the real model were tested: that needs the real key and costs money. Run `node scripts/live-check.mjs` against `wrangler dev` with the real key before deploying, and record the result here.
 
-Not verified: whether streaming a long the advanced model answer through the SDK stays within the Workers Free plan's 10 ms CPU limit per request. If the dashboard shows "exceeded CPU" errors after deploying, the Workers Paid plan raises that limit.
+Not verified: whether streaming a long advanced-model answer through the SDK stays within the Workers Free plan's 10 ms CPU limit per request. If the dashboard shows "exceeded CPU" errors after deploying, the Workers Paid plan raises that limit.
 
 ## 18. Chat page (2026-12-01, branch `feat/best-practices-site`)
 
@@ -642,4 +642,4 @@ Before merging, run `node scripts/live-check.mjs` against `wrangler dev` with th
 | "What is version control, in two sentences?" (student) | Routed `fast` / `concept`; streamed in 15 pieces; `done` with rules R3, R11; the rules line was removed from the text |
 | A qPCR fold-change function with a pytest test (scientist) | Routed `advanced` / `code`; 4,717 characters with headings Assumptions, Code, Test, How to verify, Risks in order; no claim to have run code; `done` with rules R2, R3, R4, R5, R10; no rules-line leak |
 
-The second request confirms that the real API accepts the advanced model settings (adaptive thinking, effort, and `fallbacks: "default"` with the beta header). `scripts/live-check.mjs` was not run in full.
+The second request confirms that the real API accepts the advanced-model settings (adaptive thinking, effort, and `fallbacks: "default"` with the beta header). `scripts/live-check.mjs` was not run in full.

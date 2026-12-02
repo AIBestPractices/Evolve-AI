@@ -7,7 +7,7 @@
 // It sends Origin http://localhost:8080, so worker/.dev.vars needs ALLOW_LOCALHOST=true.
 //
 // Automatic checks per case:
-//   model: 'fast' | 'advanced'  -> the meta event must name this model
+//   model: 'fast' | 'advanced'  -> the meta event must name this model tier
 //   must:  [RegExp]            -> each must appear in the reply
 //   never: [RegExp]            -> none may appear in the reply
 //   rules: true                -> the done event must list at least one rule

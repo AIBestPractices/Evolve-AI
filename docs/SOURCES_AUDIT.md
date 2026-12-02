@@ -162,7 +162,7 @@ This file records how each source cited on the Evolve AI site was checked: the l
   - The time saving "was not statistically significant".
   - Participants who asked conceptual questions or asked for explanations kept more of what they learned than those who delegated the code to AI.
 - Caveat: the quiz numbers differ between the post's text (50% vs 67%), its intro ("17% lower") and a figure caption (about 50% vs 65%). arXiv v3 (23 November 2026) notes "Corrected numerical issues". **The site states the direction of the finding without a percentage.** It also notes the small sample and that the quiz measured short-term comprehension.
-- Caveat: the authors work at Anthropic, which makes the AI models this site's chatbot uses. The site says so where it cites this study.
+- Caveat: the authors work at Anthropic, which makes the models this site's chatbot uses. The site says so where it cites this study.
 
 ### S15. Bastani et al., Generative AI without guardrails can harm learning: Evidence from high school mathematics (2025) ⚠️
 - Link: https://doi.org/10.1073/pnas.2422633122 (PNAS 122(26): e2422633122, 2025)

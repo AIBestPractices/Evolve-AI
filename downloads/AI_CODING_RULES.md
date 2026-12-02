@@ -2,7 +2,7 @@
 
 These instructions are for the AI coding assistant working in this repository. They come from the Evolve AI rules for AI-assisted research code (https://aibestpractices.github.io/Evolve-AI/#rules).
 
-To use this file, put it in the project's root folder and rename it to the file name your tool reads, for example `AGENTS.md` or `AGENTS.md`. Check your tool's documentation for the exact name, and edit the rules to fit your project.
+To use this file, put it in the project's root folder and rename it to the file name your tool reads, for example `AGENTS.md`. Check your tool's documentation for the exact name, and edit the rules to fit your project.
 
 ## How to work with me
 
