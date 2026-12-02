@@ -643,3 +643,9 @@ Before merging, run `node scripts/live-check.mjs` against `wrangler dev` with th
 | A qPCR fold-change function with a pytest test (scientist) | Routed `advanced` / `code`; 4,717 characters with headings Assumptions, Code, Test, How to verify, Risks in order; no claim to have run code; `done` with rules R2, R3, R4, R5, R10; no rules-line leak |
 
 The second request confirms that the real API accepts the advanced-model settings (adaptive thinking, effort, and `fallbacks: "default"` with the beta header). `scripts/live-check.mjs` was not run in full.
+
+## Model IDs moved to Worker secrets (2 December 2026)
+
+The Worker now reads its model IDs from the secrets `FAST_MODEL` and `ADVANCED_MODEL` instead of the code. Both secrets were set with `wrangler secret put`, then the Worker was redeployed with `npx wrangler deploy`.
+
+`npm test`: 177 of 177 pass. `node scripts/live-check.mjs` against the deployed Worker, with `CHECK_ORIGIN=https://aibestpractices.github.io`: 8 of 8 cases passed the automatic checks. Seven were answered by the fast model and the complex, unclear task by the advanced model, so both secrets work.
